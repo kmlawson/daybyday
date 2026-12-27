@@ -4126,7 +4126,7 @@ function drawThemes(list){
  const groups=[
   ['China',p=>p.r==='China'],
   ['Colonial Korea',p=>p.r==='Korea'&&Object.keys(index.coverage[p.id]).some(y=>y>=1910&&y<=1945&&(y!=1945||p.start<'1945-08-16'))],
-  ['North Korean',p=>p.r==='Korea'&&p.cities.includes('Pyongyang')],
+  ['North Korea',p=>p.r==='Korea'&&p.cities.includes('Pyongyang')],
   ['Japan',p=>p.r==='Japan'],['Taiwan',p=>p.r==='Taiwan'],
   ['Manchuria',p=>p.r==='China'&&(p.cities.some(c=>northeast.has(c))||p.names[0]==='東北日報')]
  ]
