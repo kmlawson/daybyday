@@ -316,7 +316,10 @@ button.pin:is(:hover,:focus-visible,[aria-pressed=true]){background:#e0ece2;colo
  #filters{margin:6px 0;display:grid;grid-template-columns:1fr 1fr auto;gap:5px}
  #filters #query{grid-column:1/3;grid-row:1;width:100%}
  #filters #filterToggle{display:block;grid-column:3;grid-row:1;padding:0 12px}
- #filterToggle[aria-expanded=false]~:is(select,#edit){display:none}
+ #filterToggle[aria-expanded=false]~:is(select,#edit,.bundleToggle){display:none}
+ #filters .bundleToggle{grid-column:1/-1;background:transparent;font-size:14px;cursor:pointer}
+ #filters #includeBundles{background:none;padding:0;margin:0 4px 0 0}
+ .results #status{width:auto;flex:1;min-width:0}
  #filters>*{min-width:0;height:34px;padding:4px;font-size:13px}
  #filters #edit{padding:3px 6px}
  #status .totals{display:none}
@@ -547,7 +550,7 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
 .entry article>.boundLinks{align-self:center;justify-content:flex-end;max-width:clamp(110px,24vw,190px);padding:0}
 @media(max-width:480px){.entry article>.boundLinks{max-width:112px}}
 .bundleList .entry article{background:#eaf0ea;--rail:#7d9b83}
-@media(max-width:760px){.results{flex-wrap:wrap}.results .bundleToggle{margin-left:0}.results #status{width:100%}}
+@media(min-width:681px) and (max-width:760px){.results{flex-wrap:wrap}.results .bundleToggle{margin-left:0}.results #status{width:100%}}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1850–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
@@ -574,7 +577,7 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
 <section id="chooser" aria-labelledby="chooseHeading" hidden></section>
 <main hidden><div class="bar"><div><h2 id="dateHeading"><button type="button" id="pick" onclick="choose()" title="Choose date"><svg width="25" height="26" fill="none" stroke="#1f4a2c" stroke-width="2"><rect x="2" y="5" width="21" height="19" rx="2"/><path d="M2 11h21M7 2v6M18 2v6M7 16h4m3 0h4"/></svg><span id="heading"></span></button></h2><div id="period"></div></div><div id="languageBox"><button id="languageToggle" aria-expanded="false" aria-controls="languages">Languages ▾</button><div id="languages" role="group" aria-label="Languages to include"><button onclick="toggleLanguage(this.textContent)">English</button><button onclick="toggleLanguage(this.textContent)">Chinese</button><button onclick="toggleLanguage(this.textContent)">Japanese</button><button onclick="toggleLanguage(this.textContent)">Korean</button><button id="otherButton" aria-controls="moreLanguages" aria-expanded="false" onclick="moreMenu($('moreLanguages').hidden)">Other</button></div><div id="moreLanguages" hidden><div><button onclick="setOthers(true)">Select all</button><button onclick="setOthers(false)">Select none</button><button aria-label="Close" onclick="moreMenu(false)">×</button></div><div id="additionalLanguages"></div></div></div><div class="dateSteps"><select id="jumpYear" aria-label="Change year"></select><div class="steps" id="steps"></div></div></div>
 <div id="days"></div>
-<div class="bar" id="filters"><button id="filterToggle" aria-expanded="false" aria-controls="region city edit" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Filters</button><input type="search" id="query" placeholder="Search titles or cities" aria-label="Search titles or cities" autocomplete="off"><select id="region" aria-label="Region"></select><select id="city" aria-label="City"></select><button id="edit" onclick="prefs.showModal()">☷ &nbsp; Select titles</button></div>
+<div class="bar" id="filters"><button id="filterToggle" aria-expanded="false" aria-controls="region city edit includeBundles" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Filters</button><input type="search" id="query" placeholder="Search titles or cities" aria-label="Search titles or cities" autocomplete="off"><select id="region" aria-label="Region"></select><select id="city" aria-label="City"></select><button id="edit" onclick="prefs.showModal()">☷ &nbsp; Select titles</button></div>
 
 <div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles"> Include bundles</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option></select></label></div>
 <div id="grouping" hidden><button onclick="setLayout(false)">By publication</button><button onclick="setLayout(true)">By day</button></div>
@@ -3473,6 +3476,14 @@ function totalLabel(p){
  return n.toLocaleString()+(n===1?' issue':' issues')+(p.volumes.length?' · '+p.volumes.length+(p.volumes.length===1?' bundle':' bundles'):'')
 }
 const bundleToggle=$('includeBundles')
+const mobileFilters=matchMedia('(max-width:680px)')
+function positionBundleToggle(){
+ const label=bundleToggle.closest('label')
+ if(mobileFilters.matches)$('filters').append(label)
+ else $('status').after(label)
+}
+mobileFilters.addEventListener('change',positionBundleToggle)
+positionBundleToggle()
 bundleToggle.onchange=()=>render()
 function visible(p){
  if((p.bundle||p.onlyVolumes)&&!bundleToggle.checked)return false
@@ -3665,7 +3676,7 @@ function render(){
  $('other').closest('details').hidden=!['Chinese','Japanese','Korean'].some(languageOn)
  const list=papers.filter(p=>visible(p)&&grouped.has(p.id))
  const bound=activeVolumes(selected||'',scope)
- $('filterToggle').textContent='Filters'+(regionMenu.value||$('city').value||hidden.size?' •':'')
+ $('filterToggle').textContent='Filters'+(regionMenu.value||$('city').value||hidden.size||bundleToggle.checked?' •':'')
  $('edit').textContent='☷  Select titles'+(hidden.size?' ('+hidden.size+' hidden)':'')
  $('status').innerHTML=(list.reduce((n,p)=>n+grouped.get(p.id).length,0)+bound.reduce((n,x)=>n+x.items.length,0)).toLocaleString()+' records <span class="totals">· Index · '+index.count.toLocaleString()+' records in '+papers.length+' publications</span> '+($('city').value?`<button class="removeCity" aria-label="Clear city filter: ${$('city').value}" onclick="clearCity()">${$('city').value} <span aria-hidden="true">×</span></button>`:'')+languageFilters()+(frequency?`<button class="removeCity removeFrequency" aria-label="Clear frequency filter: ${frequency}" onclick="filterFrequency('')">${frequencyLabel(frequency)} <span aria-hidden="true">×</span></button>`:'')+'<button class="plain" onclick="resetFilters()">Reset filters</button>'
  $('worldSection').hidden=scope!=='day'
