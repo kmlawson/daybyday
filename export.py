@@ -44,6 +44,7 @@ def decode(token, date, codes):
 
 counts = [Counter() for _ in ids]
 writers = {}
+translations = {}
 def emit(i, date, key, kind='issue', end='', note=''):
     year = int(date[:4])
     counts[i][str(year)] += 1
@@ -55,17 +56,22 @@ def emit(i, date, key, kind='issue', end='', note=''):
         date = date[:7]
     if key in db['combinedEnd']:
         end = f"{year}-{db['combinedEnd'][key]:02}"
-    writers[year-year%5].writerow([ids[i],date,end,kind,key,link(key),' '.join(map(link,alt)),note])
+    translated_date, translation = translations.get(key, ('',''))
+    if key.startswith('txlink-'):
+        assert translation
+        date, key = translated_date, ''
+    writers[year-year%5].writerow([ids[i],date,end,kind,key,link(key) if key else translation,' '.join(map(link,alt)),note,translation])
 
 with ExitStack() as stack:
     for start, name in db['chunks'].items():
         stream = stack.enter_context(gzip.GzipFile(out/(name.split('.')[0]+'.csv.gz'),'wb',mtime=0))
         writer = csv.writer(stack.enter_context(io.TextIOWrapper(stream,encoding='utf-8-sig',newline='')))
         writers[int(start)] = writer
-        writer.writerow(['publication_id','date','end_month','type','archive_key','url','alternate_urls','note'])
+        writer.writerow(['publication_id','date','end_month','type','archive_key','url','alternate_urls','note','translation_url'])
         data = (root/'data'/name).read_bytes()
         assert hashlib.sha256(data).hexdigest()[:12] == name.split('.')[1]
         block = json.loads(data.decode().strip().removeprefix('registerChunk('+start+',').removesuffix(')'))
+        translations.update(block['translations'])
         for field in ('days','worldDays'):
             for date, tokens in block[field].items():
                 if date[:4] < start: continue

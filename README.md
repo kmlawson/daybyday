@@ -3,7 +3,7 @@
 
 [Download the complete index and data](https://github.com/kmlawson/daybyday/archive/refs/heads/main.zip) · [Download the publication list](https://raw.githubusercontent.com/kmlawson/daybyday/main/csv/publications.csv) · [Browse CSV files by year](csv/)
 
-This snapshot indexes 2,716,298 records across 1,272 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The scans remain on the Internet Archive. Some scans may require an account or have access restrictions.
+This snapshot indexes 2,731,010 records across 1,278 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
 
 ### Browse offline
 
@@ -21,8 +21,9 @@ Join the files using **publication_id**. The publication table gives the title, 
 | date | Indexed day, month or year, or the first month of a bundle |
 | end_month | Last month of a bundle or combined issue when available |
 | type | `issue` or `bundle` |
-| archive_key | Local record key that may include a page or file reference |
-| url | Direct link to the item, page or file |
+| archive_key | Blank for translation-only issues. Otherwise a local record key that may include a page or file reference |
+| url | Primary link to an Archive item, page or file, or the translation when no scan is indexed |
+| translation_url | Link to a translation when available |
 | alternate_urls | Space-separated links to additional copies, when available |
 | note | Coverage details, estimated half-month or other qualifications |
 
