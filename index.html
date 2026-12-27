@@ -3263,8 +3263,13 @@ function anniversary(years,now=new Date()){
  return iso(new Date(Date.UTC(year,m,Math.min(now.getDate(),new Date(Date.UTC(year,m+1,0)).getUTCDate()))))
 }
 function randomDay(){
- const start=Date.UTC(1840,0,1)
- go(iso(new Date(start+Math.floor(Math.random()*((Date.UTC(1981,0,1)-start)/day))*day)),'day')
+ const start=Date.UTC(1840,0,1),preferred=Date.UTC(1900,0,1)
+ const allDays=(Date.UTC(1981,0,1)-start)/day
+ const preferredDays=(Date.UTC(1946,0,1)-preferred)/day
+ // One entry per day, plus two extra entries for each day in 1900–1945.
+ const pick=Math.floor(Math.random()*(allDays+2*preferredDays))
+ const stamp=pick<allDays?start+pick*day:preferred+((pick-allDays)%preferredDays)*day
+ go(iso(new Date(stamp)),'day')
 }
 function choose(y,m){
  pickerPath=y?String(y)+(m?'-'+pad(m):''):''
