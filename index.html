@@ -4081,7 +4081,7 @@ function drawThemes(list){
  const panel=$('themes')
  const opened=new Set([...panel.querySelectorAll('details[open]')].map(d=>d.dataset.theme))
  const groups=[
-  ['Late Qing and Republican China to 1949',p=>p.r==='China'&&+index.stats[p.id][2]<=1949],
+  ['China',p=>p.r==='China'],
   ['Colonial Korea',p=>p.r==='Korea'&&Object.keys(index.coverage[p.id]).some(y=>y>=1910&&y<=1945&&(y!=1945||p.start<'1945-08-16'))],
   ['North Korean',p=>p.r==='Korea'&&p.cities.includes('Pyongyang')],
   ['Japan',p=>p.r==='Japan'],['Taiwan',p=>p.r==='Taiwan'],
