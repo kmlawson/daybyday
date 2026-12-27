@@ -560,6 +560,40 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
 .results{flex-wrap:wrap}
 .results .bundleToggle{font-size:14px}
 @media(max-width:680px){.quickDates{font-size:12px;gap:4px}.quickDates button{padding:7px 5px}.quickDates span{width:100%;text-align:center}.quickDates button:last-child{flex-basis:55%}.results .bundleToggle{font-size:13px;margin-left:0}}
+
+/* Consecutive closed sections share a row in document order. */
+:is(#byTitle,#byDate,#byDate>details[data-date][open]>div,#themes){
+ display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px
+}
+:is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>*{
+ flex:1 1 100%;min-width:0
+}
+:is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details{
+ margin:0
+}
+:is(#byTitle,#themes)>details[open]{margin:10px 0}
+:is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open]){
+ border-top:1px solid #90a898
+}
+:is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open])>summary{
+ font:600 14px/1.25 system-ui;gap:6px;min-height:34px;padding:5px 6px;
+ background:#eaf0eb;border-bottom:0
+}
+:is(#byTitle,#byDate,#themes) details:not([open])>summary:hover{background:#dce9df}
+:is(#byTitle,#byDate,#themes) details:not([open])>summary b{
+ font-size:12px;padding:2px 6px;white-space:nowrap
+}
+:is(#byTitle,#byDate,#themes) details:not([open])>summary:after{content:'+';font-size:17px}
+@media(min-width:760px){
+ :is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open]){flex-basis:calc(50% - 7px)}
+}
+@media(min-width:1130px){
+ :is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open]){flex-basis:calc(33.333% - 10px)}
+}
+@media(max-width:680px){
+ #byTitle>details[open]{margin:5px 0}
+ :is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open])>summary{font-size:13px;min-height:31px;padding:3px 5px}
+}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1840–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
