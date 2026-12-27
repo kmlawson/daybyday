@@ -594,6 +594,16 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
  #byTitle>details[open]{margin:5px 0}
  :is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open])>summary{font-size:13px;min-height:31px;padding:3px 5px}
 }
+@media(min-width:1440px){
+ :is(#byTitle,#byDate,#byDate>details[data-date]>div,#themes)>details:not([open]){flex-basis:calc(25% - 11px)}
+}
+summary button.sectionPin{width:28px;height:28px}
+details:not([open])>summary button.sectionPin{height:24px}
+:is(#byTitle,#byDate) details:not([open])>summary:has(.sectionPin){gap:5px;font: bold 14px/1.2 Georgia,serif}
+@media(max-width:680px){
+ :is(#byTitle,#byDate) details:not([open])>summary:has(.sectionPin){font-size:13px}
+ #byTitle>details>summary{gap:6px}
+}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1840–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
@@ -3694,11 +3704,12 @@ function pinOrder(p){
  const i=pins.indexOf(index.publicationIds[p.id])
  return i<0?Infinity:i
 }
+const pinIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2l-2 1v6l3 3v1H5v-1l3-3V6L6 5Z M12 16v6"/></svg>'
 function pinButton(p){
  const active=Number.isFinite(pinOrder(p))
  const action=active?'Unpin':'Pin'
  const name=p.names[0].replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
- return `<button class="pin" aria-pressed="${active}" title="${action} publication" aria-label="${action} ${name}" onclick="togglePin(${p.id})"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2l-2 1v6l3 3v1H5v-1l3-3V6L6 5Z M12 16v6"/></svg></button>`
+ return `<button class="pin" aria-pressed="${active}" title="${action} publication" aria-label="${action} ${name}" onclick="togglePin(${p.id})">${pinIcon}</button>`
 }
 function togglePin(id){
  const key=index.publicationIds[id]
@@ -3760,7 +3771,66 @@ function area(p){
  if(centralSouthAmerica.has(r)||r==='Curaçao')return 'Central &amp; South America'
  return 'Location unknown'
 }
-const resultSections=()=>continentToggle.checked?continentSections:sections
+// Stable names keep continent pins independent of the per-load shuffle.
+const sectionPinKey='daybyday.sectionPins.v1'
+const sectionNames=new Map([...sections,...continentSections].map(([key,body])=>[
+ key,typeof key==='number'?body:key.toLowerCase().replace(' &amp; ',' ').replaceAll(' ','-')
+]))
+const sectionOrder=[...sectionNames.values()]
+let sectionPins=[]
+function restoreSectionPins(value){
+ if(value===null){
+  try{value=localStorage.getItem(sectionPinKey)}catch{}
+ }
+ sectionPins=[...new Set((value||'').split('.').filter(name=>sectionOrder.includes(name)))]
+ arrangeSections($('byTitle'))
+}
+function sectionRank(name){
+ const i=sectionPins.indexOf(name)
+ return i<0?sectionPins.length+sectionOrder.indexOf(name):i
+}
+function resultSections(){
+ return [...(continentToggle.checked?continentSections:sections)].sort(([a],[b])=>sectionRank(sectionNames.get(a))-sectionRank(sectionNames.get(b)))
+}
+function setSectionButton(button){
+ const active=sectionPins.includes(button.dataset.pin)
+ button.setAttribute('aria-pressed',active)
+ button.title=(active?'Unpin':'Pin')+' section'
+ button.setAttribute('aria-label',button.title+' '+button.dataset.label)
+}
+function arrangeSections(parent){
+ const rows=[...parent.children].filter(el=>el.dataset.section)
+ rows.sort((a,b)=>sectionRank(a.dataset.section)-sectionRank(b.dataset.section))
+ for(const row of rows){
+  setSectionButton(row.firstElementChild.querySelector('.sectionPin'))
+  parent.append(row)
+ }
+}
+function addSectionPin(row,key,heading){
+ const name=sectionNames.get(key)
+ row.dataset.section=name
+ const button=document.createElement('button')
+ button.className='pin sectionPin'
+ button.type='button'
+ button.dataset.pin=name
+ button.dataset.label=heading.replace('&amp;','&')
+ button.innerHTML=pinIcon
+ setSectionButton(button)
+ button.onclick=e=>{
+  e.preventDefault()
+  e.stopPropagation()
+  sectionPins=sectionPins.includes(name)?sectionPins.filter(x=>x!==name):[name,...sectionPins]
+  try{localStorage.setItem(sectionPinKey,sectionPins.join('.'))}catch{}
+  arrangeSections($('byTitle'))
+  for(const parent of $('byDate').querySelectorAll('details[data-date]>div'))arrangeSections(parent)
+  syncHash()
+  button.focus({preventScroll:true})
+ }
+ row.firstElementChild.append(button)
+}
+for(const [key,body,,heading] of [...sections,...continentSections]){
+ addSectionPin($(body).closest('details'),key,heading)
+}
 const resultKey=p=>continentToggle.checked?area(p):sectionFor(p)
 const worldwide=()=>scope==='day'||continentToggle.checked
 const eligible=id=>worldwide()||sectionFor(papers[id])!==2
@@ -3915,6 +3985,7 @@ function renderCalendar(expanded){
     const section=document.createElement('details')
     section.open=true
     section.innerHTML='<summary>'+heading+'<b>'+new Set([...group,...volumes.map(x=>x.p)]).size+'</b></summary>'+sectionContent(group,entries,key,false,null,volumes)
+    addSectionPin(section,key,heading)
     el.lastChild.append(section)
    }
    if(!total)el.lastChild.textContent='No matching records in this index.'
@@ -4476,6 +4547,7 @@ function viewHash(){
   if(worldToggle.checked)params.set('world','1')
   params.set('order',dirOrder*(dirSort+1))
  }
+ if(sectionPins.length)params.set('sectionPins',sectionPins.join('.'))
  if(continentToggle.checked)params.set('continents','1')
  if(globalHeat)params.set('global','1')
  if(bundleToggle.checked)params.set('bundles','1')
@@ -4493,6 +4565,7 @@ function readHash(hash){
  const [path,query]=hash.split('?')
  const [date,view]=path.split('/')
  const params=new URLSearchParams(query)
+ restoreSectionPins(params.get('sectionPins'))
  function setChoice(el,value){
   el.value=value||''
   if(el.selectedIndex<0)el.selectedIndex=0
