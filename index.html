@@ -635,7 +635,6 @@ details:not([open])>summary button.sectionPin{height:24px}
 
 <div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles"> Include bundles</label><label class="bundleToggle"><input type="checkbox" id="continents"> Continent View</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option><option>Opinionated</option></select></label></div>
 <div id="grouping" hidden><button onclick="setLayout(false)">By publication</button><button onclick="setLayout(true)">By day</button></div>
-<p class="scopeNote" id="rangeNote" hidden>Other Publications has too many issues to display in month and year views. <button class="plain" onclick="go(selected,'day')">View the selected day</button></p>
 <div id="shenCalendar"></div><div id="loadMessage" role="status" hidden></div><div id="byDate" hidden></div><div id="byTitle">
 <details open><summary>English &amp; other European languages <b id="ec"></b></summary><div id="en"></div></details>
 <details open><summary>Chinese, Japanese &amp; Korean <b id="oc"></b></summary><div id="other"></div></details>
@@ -646,9 +645,9 @@ details:not([open])>summary button.sectionPin{height:24px}
 <dialog id="info"><div class="bar"><h2>About the index</h2><button onclick="info.close()">Close</button></div>
 <p>Download the offline site and CSV data from the <a href="https://github.com/kmlawson/daybyday" target="_blank" rel="noopener">Day by Day GitHub repository ↗</a>.</p>
 <p>The Internet Archive is the source for all issues except those supplied by two translation projects, <a href="https://yeoksayeou.github.io/" target="_blank" rel="noopener">Five Korean Colonial Period Periodicals</a> and <a href="https://baokan.pages.dev/" target="_blank" rel="noopener">Chinese Periodical Translation Project</a>. These are the only non-Internet Archive issue sources in this index. Translation links marked EN open machine translations, which may contain errors or cover only part of an issue. Check the original before quoting. Where possible, Shenbao dates were recovered by matching issue identifiers in the Chinese project to Archive records.</p>
-<p>Browse newspapers and periodicals from East Asia and Singapore. Daily and monthly results include only issues with a clear publication date. Monthly issues need a known month. When Shenbao issues lack exact dates, a separate link opens the Archive’s list for that year. The third section, Other Publications, covers newspapers elsewhere in the world. Its starting point was a September 18 sample from the Internet Archive newspapers collection in every year from 1850 through 1950, supplemented with selected collections. The index includes available issues through 1980. For these additional titles, duplicate scans are grouped by publication and date. Other Publications appears in day view only. Choose a date by tapping the calendar or the date itself. Select a title to browse its run by year and month. Use the language toggles to hide or restore languages. Select a language in a listing to show only that language. City and frequency labels also filter the results. Use Publications to hide individual titles. Copy the address to share your date, filters and publication selection.</p>
+<p>Browse newspapers and periodicals from East Asia and Singapore. Daily and monthly results include only issues with a clear publication date. Monthly issues need a known month. When Shenbao issues lack exact dates, a separate link opens the Archive’s list for that year. The third section, Other Publications, covers newspapers elsewhere in the world. Its starting point was a September 18 sample from the Internet Archive newspapers collection in every year from 1850 through 1950, supplemented with selected collections. The index includes available issues through 1980. For these additional titles, duplicate scans are grouped by publication and date. All three sections are available in day, month and year views. Choose a date by tapping the calendar or the date itself. Select a title to browse its run by year and month. Use the language toggles to hide or restore languages. Select a language in a listing to show only that language. City and frequency labels also filter the results. Use Publications to hide individual titles. Copy the address to share your date, filters and publication selection.</p>
 <p>For Eichsfeldia, Eichsfelder Volks-Blätter and Der 7. Tag, the archive supplies monthly bundles. Counts for these titles refer to bundles. A monthly bundle does not guarantee an issue for the selected day.</p>
-<p>Total Issues ranks each frequency group by distinct issue dates across the index, counting identified morning, evening and city editions separately. Totals are approximate. Records include alternate scans and supplements.</p><p><strong>Continent View</strong> groups publications worldwide by geography in a new order on each page load. In this view, month and year results also include publications beyond East Asia. Bookmark the page to keep your view and filters.</p>
+<p>Total Issues ranks each frequency group by distinct issue dates across the index, counting identified morning, evening and city editions separately. Totals are approximate. Records include alternate scans and supplements.</p><p><strong>Continent View</strong> groups publications worldwide by geography in a new order on each page load. Bookmark the page to keep your view and filters.</p>
 <p>Month and year views let you browse by publication or expand individual days. By day includes weekly and fortnightly issues carried over from the previous period. The summary counts records dated within the selected period. Open a record count to see links.</p><p>Use → or ↑ to move forward one day and ← or ↓ to move back one day. Hold Shift for a week or Option (Alt) for a month.</p>
 <p>Weeklies appear for seven days starting on the issue date. Fortnightlies appear for 14 days. Twice-monthly issues appear until the next issue, with a half-month limit across gaps. When only a month and issue number are available, “First half” and “Second half” are estimates. Lavender marks both schedules. Monthlies appear throughout the calendar month. Frequencies are estimates by title and may have changed over time. Other titles appear on their recorded date.</p>
 <p>ToC links open issue tables of contents on Frog in a Well. For Tokyo Gazette, browsers without text-fragment support open the corresponding volume.</p><p>Issue links come from Internet Archive records. When January 1 appears to stand for a whole year, a full date in the title takes priority. Dates may refer to a volume or an uploader's estimate. Check the scan before citing. Collections, titles and dates can be incomplete.</p>
@@ -3833,8 +3832,6 @@ for(const [key,body,,heading] of [...sections,...continentSections]){
  addSectionPin($(body).closest('details'),key,heading)
 }
 const resultKey=p=>continentToggle.checked?area(p):sectionFor(p)
-const worldwide=()=>scope==='day'||continentToggle.checked
-const eligible=id=>worldwide()||sectionFor(papers[id])!==2
 function render(){
  syncHash()
  for(const b of $('languages').children)b.setAttribute('aria-pressed',languageOn(b.textContent))
@@ -3848,9 +3845,7 @@ function render(){
  $('edit').textContent='☷  Select titles'+(hidden.size?' ('+hidden.size+' hidden)':'')
  $('status').innerHTML=(list.reduce((n,p)=>n+grouped.get(p.id).length,0)+bound.reduce((n,x)=>n+x.items.length,0)).toLocaleString()+' records <span class="totals">· Index · '+index.count.toLocaleString()+' records in '+papers.length+' publications</span> '+($('city').value?`<button class="removeCity" aria-label="Clear city filter: ${$('city').value}" onclick="clearCity()">${$('city').value} <span aria-hidden="true">×</span></button>`:'')+languageFilters()+(frequency?`<button class="removeCity removeFrequency" aria-label="Clear frequency filter: ${frequency}" onclick="filterFrequency('')">${frequencyLabel(frequency)} <span aria-hidden="true">×</span></button>`:'')+'<button class="plain" onclick="resetFilters()">Reset filters</button>'
  for(const [,body] of continentToggle.checked?sections:continentSections)$(body).closest('details').hidden=true
- $('worldSection').hidden=continentToggle.checked||scope!=='day'
- $('rangeNote').hidden=worldwide()
- if(scope!=='day'){$('world').replaceChildren()}
+ $('worldSection').hidden=continentToggle.checked
  $('grouping').hidden=scope==='day'
  const calendar=scope!=='day'&&byDay
  $('byDate').hidden=!calendar
@@ -3863,7 +3858,6 @@ function render(){
  $('shenCalendar').innerHTML=calendar&&shen?publicationRows([shen],new Map(),false,false,shen):''
  if(calendar){renderCalendar(expanded);return}
  for(const [key,body,counter,heading] of resultSections()){
-  if(key===2&&scope!=='day')continue
   const group=list.filter(p=>resultKey(p)===key).sort(compare)
   if(shen&&resultKey(shen)===key&&!group.includes(shen)){group.push(shen);group.sort(compare)}
   const volumes=bound.filter(x=>resultKey(x.p)===key)
@@ -3900,7 +3894,7 @@ function activeVolumes(date,view){
  if(!bundleToggle.checked)return []
  const start=view==='year'?date.slice(0,4)+'-01':date.slice(0,7)
  const end=view==='year'?date.slice(0,4)+'-12':start
- return Object.keys(index.volumes).map(id=>papers[id]).filter(p=>eligible(p.id)&&visible(p))
+ return Object.keys(index.volumes).map(id=>papers[id]).filter(visible)
   .map(p=>({p,items:p.volumes.filter(([a,b])=>a<=end&&b>=start)}))
   .filter(x=>x.items.length).sort((a,b)=>compare(a.p,b.p,date))
 }
@@ -3954,7 +3948,7 @@ function setLayout(value){byDay=value;render()}
 const weekday=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 function renderCalendar(expanded){
  const parent=$('byDate')
- const allowed=new Set(papers.filter(p=>eligible(p.id)&&visible(p)).map(p=>p.id))
+ const allowed=new Set(papers.filter(visible).map(p=>p.id))
  const start=scope==='year'?selected.slice(0,4)+'-01-01':selected.slice(0,7)+'-01'
  const end=scope==='year'?Date.UTC(+selected.slice(0,4)+1,0,1):Date.UTC(+selected.slice(0,4),+selected.slice(5,7),1)
  const dates=new Map()
@@ -3986,7 +3980,6 @@ function renderCalendar(expanded){
     entries.get(item.id).push(item)
    }
    for(const [key,body,counter,heading] of resultSections()){
-  if(key===2&&scope!=='day')continue
     const group=[...ids].map(id=>papers[id]).filter(p=>resultKey(p)===key).sort((a,b)=>compare(a,b,date))
     const volumes=bound.filter(x=>resultKey(x.p)===key)
     if(!group.length&&!volumes.length)continue
@@ -4030,7 +4023,7 @@ function resetFilters(){bundleToggle.checked=false;excludedLanguages.clear();fre
 function clearCity(){$('city').value='';render()}
 function filterCity(id,i){$('city').value=papers[id].cities[i];render()}
 function dayRecords(date){
- const packed=[index.days[date],worldwide()?index.worldDays[date]:''].filter(Boolean).join(' ')
+ const packed=[index.days[date],index.worldDays[date]].filter(Boolean).join(' ')
  if(!packed)return []
  return packed.split(' ').map(token=>unpack(date,token))
 }
@@ -4049,13 +4042,13 @@ function periodLookup(s){
  for(let m=1;m<=12;m++){
   const month=year+'-'+String(m).padStart(2,'0')
   if(scope==='month'&&month!==s.slice(0,7))continue
-  for(const [id,identifier,date] of index.months[month]||[])if(eligible(id)&&(scope==='month'||date.startsWith(month)))results.push({id,identifier,date:month})
+  for(const [id,identifier,date] of index.months[month]||[])if(scope==='month'||date.startsWith(month))results.push({id,identifier,date:month})
   for(let d=1;d<=31;d++){
    const date=month+'-'+String(d).padStart(2,'0')
-   for(const [id,identifier] of dayRecords(date))if(eligible(id))results.push({id,identifier,date})
+   for(const [id,identifier] of dayRecords(date))results.push({id,identifier,date})
   }
  }
- if(scope==='year')for(const [id,identifier] of index.years[year]||[])if(eligible(id))results.push({id,identifier,date:year})
+ if(scope==='year')for(const [id,identifier] of index.years[year]||[])results.push({id,identifier,date:year})
  return results
 }
 function expand(btn,id){
@@ -4211,7 +4204,7 @@ function lookup(s){
    if(i<duration(papers[id],identifier,date))results.push({id,identifier,date})
   }
  }
- for(const [id,identifier,date] of index.months[s.slice(0,7)]||[])if(eligible(id))results.push({id,identifier,date,monthly:true})
+ for(const [id,identifier,date] of index.months[s.slice(0,7)]||[])results.push({id,identifier,date,monthly:true})
  return results
 }
 // IDs survive catalog reordering. Encode the shorter list as gaps, or use a bitset.
