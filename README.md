@@ -1,0 +1,49 @@
+# Day by Day
+## East Asian Periodicals on the Internet Archive, 1850–1980
+
+[Download the complete index and data](https://github.com/kmlawson/daybyday/archive/refs/heads/main.zip) · [Download the publication list](https://raw.githubusercontent.com/kmlawson/daybyday/main/csv/publications.csv) · [Browse CSV files by year](csv/)
+
+This snapshot indexes 2,716,298 records across 1,272 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The scans remain on the Internet Archive. Some scans may require an account or have access restrictions.
+
+### Browse offline
+
+Extract the complete download and open `index.html` in a browser. Keep the `data` directory next to it. Browsing uses local files. Opening scans and external resources requires an internet connection.
+
+### Work with the data
+
+Download [publications.csv](csv/publications.csv) and the desired five-year files under [csv/](csv/). The final file covers 1980 alone. Decompress each `.csv.gz` with a gzip utility such as 7-Zip or read it directly with Python. CSV files use UTF-8 with a byte order mark. Import dates as text to preserve partial dates.
+
+Join the files using **publication_id**. The publication table gives the title, alternate names, location, region, language, section, frequency, first and last indexed years, and record count. Section 1 includes English and other European-language titles about East Asia, section 2 includes East Asian languages, and section 3 covers other publications.
+
+| Record field | Meaning |
+| --- | --- |
+| publication_id | Key in the publication table |
+| date | Indexed day, month or year, or the first month of a bundle |
+| end_month | Last month of a bundle or combined issue when available |
+| type | `issue` or `bundle` |
+| archive_key | Local record key that may include a page or file reference |
+| url | Direct link to the item, page or file |
+| alternate_urls | Space-separated links to additional copies, when available |
+| note | Coverage details, estimated half-month or other qualifications |
+
+A weekly issue appears once in the CSV even if the browser displays it throughout the week. Bundles appear in the file for their starting year. A range can contain gaps, and a separately scanned issue may also appear inside a bundle. Record counts therefore do not measure unique historical issues. Dates and frequencies can be approximate. Check the original scans when citing them.
+
+### Example
+
+This prints Shanghai publications with a record dated 9 October 1899. It uses the Python standard library.
+
+```python
+import csv
+import gzip
+
+with open("csv/publications.csv", encoding="utf-8-sig", newline="") as f:
+    titles = {r["publication_id"]: r["title"] for r in csv.DictReader(f)
+              if "Shanghai" in r["location"]}
+
+with gzip.open("csv/1895-1899.csv.gz", "rt", encoding="utf-8-sig", newline="") as f:
+    for row in csv.DictReader(f):
+        if row["date"] == "1899-10-09" and row["publication_id"] in titles:
+            print(titles[row["publication_id"]], row["url"])
+```
+
+Run `python3 export.py` with Python 3.10 or newer to regenerate the CSV files from the included site. The exporter checks file hashes and publication counts by year. It makes no network requests.
