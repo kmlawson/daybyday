@@ -658,7 +658,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <section id="directory" hidden>
 <div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
-<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
+<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
@@ -5950,6 +5950,20 @@ function drawThemes(list){
  $('themeTools').hidden=!panel.childElementCount
 }
 let directoryCountry=''
+const dirFacets={city:'',language:'',frequency:''}
+function directoryFrequencies(p){
+ return p.id===index.dongfang?['Monthly','Twice monthly']:[frequencyLabel(p.freq)]
+}
+function directoryFacetButton(field,value){
+ return value?`<button class="countryLink" data-facet="${field}" onclick="setDirectoryFacet(this.dataset.facet,this.textContent)">${value}</button>`:''
+}
+function setDirectoryFacet(field,value){
+ dirFacets[field]=value
+ $('dirWrap').scrollTop=0
+ dirPage=0
+ drawDirectory()
+ window.scrollTo(0,0)
+}
 function filterDirectoryCountry(region){
  directoryCountry=region
  dirPage=0
@@ -5957,7 +5971,11 @@ function filterDirectoryCountry(region){
 }
 function directoryTitles(){
  const term=normalize(dirQuery.value)
- return papers.filter(p=>(worldToggle.checked||sectionFor(p)!==2)&&(!directoryCountry||p.r===directoryCountry||countries(p).includes(directoryCountry))&&p.search.includes(term))
+ return papers.filter(p=>(worldToggle.checked||sectionFor(p)!==2)&&(!directoryCountry||p.r===directoryCountry||countries(p).includes(directoryCountry))
+  &&(!dirFacets.city||p.cities.includes(dirFacets.city))
+  &&(!dirFacets.language||p.l===dirFacets.language)
+  &&(!dirFacets.frequency||directoryFrequencies(p).includes(dirFacets.frequency))
+  &&p.search.includes(term))
 }
 function era(year){
  const color=year<1900?'early':year<=1945?'middle':'late'
@@ -5984,9 +6002,19 @@ function exportDirectory(rows){
 function drawDirectory(){
  $('dirCountry').hidden=!directoryCountry
  $('dirCountry').textContent=directoryCountry+' ×'
- const location=(p,links)=>[p.c!==p.r?p.c:'',...countries(p).map(r=>links?countryButton(r,true):r)].filter(Boolean).join(', ')
+ $('dirFacets').replaceChildren()
+ for(const [field,value] of Object.entries(dirFacets)){
+  if(!value)continue
+  const button=document.createElement('button')
+  button.className='removeCountry'
+  button.textContent=value+' ×'
+  button.setAttribute('aria-label','Remove '+field+' filter '+value)
+  button.onclick=()=>setDirectoryFacet(field,'')
+  $('dirFacets').append(button)
+ }
+ const location=(p,links)=>[p.c===p.r?'':links?p.cities.map(city=>directoryFacetButton('city',city)).join(' / '):p.c,...countries(p).map(r=>links?countryButton(r,true):r)].filter(Boolean).join(', ')
  const list=directoryTitles()
- const fields=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],location(p,false),p.l,p.id===index.dongfang?'Monthly / Twice monthly':frequencyLabel(p.freq),+index.stats[p.id][2],+index.stats[p.id][3],p.total]
+ const fields=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],location(p,false),p.l,directoryFrequencies(p).join(' / '),+index.stats[p.id][2],+index.stats[p.id][3],p.total]
  const rows=list.map(p=>({p,cells:fields(p)}))
  rows.sort((a,b)=>{
   if(readingGroup(a.p,b.p))return readingGroup(a.p,b.p)
@@ -5998,7 +6026,7 @@ function drawDirectory(){
  $('exportList').onclick=()=>exportDirectory(rows)
  $('dirCount').textContent=list.length.toLocaleString()+' titles'
  $('dirHead').innerHTML=dirFields.map((f,i)=>`<th aria-sort="${dirSort!==i?'none':dirOrder===1?'ascending':'descending'}"><button onclick="sortDirectory(${i})">${f}${i===dirSort?dirOrder===1?' ↑':' ↓':''}</button></th>`).join('')
- $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button></td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i>=3?era(x):x)+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
+ $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button></td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i===1?directoryFacetButton('language',x):i===2?directoryFrequencies(p).map(v=>directoryFacetButton('frequency',v)).join(' / '):era(x))+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
  if(separate){
   let previous
   for(const [i,row] of [...$('dirRows').rows].entries()){
@@ -6172,6 +6200,7 @@ function viewHash(){
   if($('themeColor').checked)params.set('color','issues')
   if($('themeSort').value==='total')params.set('themes','total')
   if(directoryCountry)params.set('country',directoryCountry)
+  for(const [field,value] of Object.entries(dirFacets))if(value)params.set('dir_'+field,value)
   if(dirQuery.value)params.set('find',dirQuery.value)
   if(worldToggle.checked)params.set('world','1')
   params.set('order',dirOrder*(dirSort+1))
@@ -6228,6 +6257,7 @@ function readHash(hash){
   selected=valid(date)?date:undefined
   scope=['month','year'].includes(view)?view:'day'
   directoryCountry=params.get('country')||''
+  for(const field of Object.keys(dirFacets))dirFacets[field]=params.get('dir_'+field)||''
   dirQuery.value=params.get('find')||''
   worldToggle.checked=params.get('world')==='1'
   const order=Number(params.get('order'))
