@@ -730,7 +730,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
 <label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button id="customToggle" aria-pressed="false">Custom List</button><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
-<div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
+<div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clBrowse"></button><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
@@ -6049,7 +6049,7 @@ function filterDirectoryCountry(region){
 }
 function directoryTitles(){
  const term=normalize(dirQuery.value)
- return papers.filter(p=>(worldToggle.checked||sectionFor(p)!==2)&&(!directoryCountry||p.r===directoryCountry||countries(p).includes(directoryCountry))
+ return papers.filter(p=>(!clPicking||!clOnly||cl.items.has(p.id))&&(worldToggle.checked||sectionFor(p)!==2)&&(!directoryCountry||p.r===directoryCountry||countries(p).includes(directoryCountry))
   &&(!dirFacets.city||p.cities.includes(dirFacets.city))
   &&(!dirFacets.language||p.l===dirFacets.language)
   &&(!dirFacets.frequency||directoryFrequencies(p).includes(dirFacets.frequency))
@@ -6277,6 +6277,7 @@ function viewHash(){
  if(!directory.hidden){
   params.set('publications','1')
   if(clPicking)params.set('custom',cl.items.size?clEncode():'1')
+  if(clPicking&&cl.items.size&&!clOnly)params.set('browse','1')
   if($('themeColor').checked)params.set('color','issues')
   if($('themeSort').value==='total')params.set('themes','total')
   if(directoryCountry)params.set('country',directoryCountry)
@@ -6336,6 +6337,7 @@ function readHash(hash){
  if(params.get('publications')==='1'){
   clPicking=params.has('custom')
   if(clPicking)cl=clDecode(params.get('custom'))
+  clOnly=clPicking&&cl.items.size>0&&params.get('browse')!=='1'
   selected=valid(date)?date:undefined
   scope=['month','year'].includes(view)?view:'day'
   directoryCountry=params.get('country')||''
@@ -6367,7 +6369,7 @@ function readHash(hash){
 const clPage=location.pathname.endsWith('/custom.html')
 const clIds=new Map(index.publicationIds.map((n,i)=>[n,i]))
 const clBlank=()=>({items:new Map(),group:0,names:0,dates:true})
-let cl=clBlank(),clPicking=false
+let cl=clBlank(),clPicking=false,clOnly=false
 function clEncode(){
  const out=[1],put=n=>{while(n>=128){out.push((n&127)|128);n>>>=7}out.push(n)}
  const ids=[...cl.items.keys()].map(i=>index.publicationIds[i])
@@ -6435,20 +6437,40 @@ function clTools(){
  $('customToggle').setAttribute('aria-pressed',clPicking)
  $('customTools').hidden=!clPicking
  $('clCount').textContent=cl.items.size.toLocaleString()+' checked'
- $('clClear').hidden=$('clBuild').hidden=!cl.items.size
+ $('clBrowse').textContent=clOnly?'Browse all titles':'Show checked only'
+ $('clBrowse').hidden=$('clClear').hidden=$('clBuild').hidden=!cl.items.size
 }
-$('customToggle').onclick=()=>{clPicking=!clPicking;drawDirectory()}
+function clRefreshDirectory(){
+ dirPage=0
+ $('dirWrap').scrollTop=0
+ drawDirectory()
+}
+$('clBrowse').onclick=()=>{
+ clOnly=!clOnly
+ dirQuery.value=directoryCountry=''
+ for(const field of Object.keys(dirFacets))dirFacets[field]=''
+ if(clOnly&&[...cl.items.keys()].some(id=>sectionFor(papers[id])===2))worldToggle.checked=true
+ clRefreshDirectory()
+}
+$('customToggle').onclick=()=>{clPicking=!clPicking;clRefreshDirectory()}
 directory.addEventListener('change',e=>{
  const el=e.target
  if(!el.matches('[data-pick]'))return
  const id=+el.dataset.pick
  if(el.checked)cl.items.set(id,cl.items.get(id)||{})
  else cl.items.delete(id)
+ if(clOnly){
+  if(!cl.items.size)clOnly=false
+  dirPage=Math.min(dirPage,Math.max(0,Math.ceil(directoryTitles().length/pageSize)-1))
+  drawDirectory()
+  return
+ }
  directory.querySelectorAll('[data-pick="'+id+'"]').forEach(b=>b.checked=el.checked)
  clTools();syncHash()
 })
 $('clClear').onclick=()=>{
  cl.items.clear()
+ if(clOnly){clOnly=false;clRefreshDirectory();return}
  directory.querySelectorAll('[data-pick]').forEach(b=>b.checked=false)
  clTools();syncHash()
 }
@@ -6868,7 +6890,7 @@ function clStart(){
 // Page routing uses the fragment. Only these query parameters belong to the site.
 if(location.protocol!=='about:'){
  const clean=new URL(location.href)
- const routeFields='q region city lang off freq sort layout p timeline mapq mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom'.split(' ')
+ const routeFields='q region city lang off freq sort layout p timeline mapq mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
  const keep=clPage?['list']:routeFields
  const [path,fragment]=clean.hash.slice(1).split('?')
  const fields=new URLSearchParams(fragment)
