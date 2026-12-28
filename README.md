@@ -21,6 +21,12 @@ Keep both data directories on the server. Upload new files before replacing the 
 
 Open **Publications** and turn on **Custom List**. Check titles across searches, filters, and themes. Choose **Build Custom List Page** to browse the selected records by date, publication, country, continent, or city. In a geographic group, turn off **Group by date** for individual publication runs.
 
+Calendar view places abbreviated links on their weekdays and month-only records above each grid. Use the eye buttons and frequency filters to hide publications without removing them. The year map and date navigation cover the filtered chronology. The date range, view, visibility settings and folding mode are saved in the link.
+
+The initial view and each **Load More** batch contain up to 15,000 records. A batch ends at a year boundary when possible, or within a very busy year at a date boundary. Jumping ahead loads the required batches.
+
+**Download** exports all matching records in date order, including years beyond the current batch. Choose HTML for a standalone linked list, CSV for data analysis, or PDF for a paginated copy with clickable links. Opening the scans still requires a connection.
+
 Use **Order, names & colors** to change the order, rename titles, or highlight up to ten of them. Groups follow their first selected title. **Edit selection** returns to the directory with these settings intact. Use **Copy link** after making changes. Anyone with the link can see the custom names. Local file links work on that computer. To share with others, copy a link from a hosted copy.
 
 The list uses stable publication IDs and a single URL-safe binary parameter. The custom page loads publication runs as needed. The main calendar still uses five-year files. Bundles are filed under their starting year. A publication associated with multiple cities appears in each city group.
