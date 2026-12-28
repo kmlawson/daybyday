@@ -254,7 +254,10 @@ header .links button{margin:0}
 .mapName button:hover{text-decoration:underline}
 .mapAxis strong{background:#1f4933;line-height:36px}
 .mapGroup{background:#e4ede6;color:var(--accent);padding:8px 0;font:bold 17px Georgia;position:sticky;top:36px;z-index:3}
-.mapGroup b{display:block;width:max-content;max-width:88vw}
+.mapGroup b{display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px;width:max-content;max-width:88vw}
+.mapGroup label{display:inline-flex;align-items:center;gap:5px;font:500 13px system-ui;cursor:pointer}
+.mapGroup input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.mapGroup button{text-align:left}
 .mapGroup button{font:inherit;background:none;border:none;padding:0;color:inherit}
 .mapRow:hover{background:#f0f5ef}
 .mapTrack{position:relative;flex:1;height:36px}
@@ -626,6 +629,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 #collections li{padding:9px 6px;line-height:1.4}
 #collections small{font-size:13px}
 #info .bar{z-index:1}
+#info li a + small{margin-inline-start:.55em}
 #mobileViews{display:none}
 @media(max-width:680px){
  .results .bundleToggle{display:none}
@@ -5830,6 +5834,31 @@ const mapYears=Array.from({length:141},(_,i)=>1840+i)
 for(const y of mapYears)mapYear.add(new Option(y,y))
 let highlightedYear=null
 const folded=new Set()
+let mapContinents=false,mapCountries=false
+function regroupTimeline(control){
+ const kind=control.dataset.group
+ if(kind==='continents')mapContinents=control.checked
+ else mapCountries=control.checked
+ folded.clear()
+ mapScroll.scrollTop=0
+ drawTimeline()
+ syncHash()
+ $('mapGrid').querySelector('input[data-group="'+kind+'"]')?.focus({preventScroll:true})
+}
+function timelineGroups(term){
+ const visible=papers.filter(p=>!hidden.has(p.id)&&p.search.includes(term))
+ if(!mapContinents&&!mapCountries)return sections.map(([key,,,heading])=>[String(key),heading,visible.filter(p=>sectionFor(p)===key)])
+ const groups=new Map()
+ for(const p of visible){
+  const parts=[]
+  if(mapContinents)parts.push(area(p))
+  if(mapCountries)parts.push((p.r||'Location unknown').replaceAll('&','&amp;').replaceAll('<','&lt;'))
+  const heading=parts.join(' · ')
+  if(!groups.has(heading))groups.set(heading,[])
+  groups.get(heading).push(p)
+ }
+ return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([heading,group])=>[heading,heading,group])
+}
 const directory=$('directory'),dirQuery=$('directorySearch'),worldToggle=$('includeWorld')
 const dirFields=['Publication','Location','Language','Frequency','First year','Last year','Total issues']
 let dirSort=0,dirOrder=1,dirPage=0
@@ -6066,16 +6095,19 @@ function drawTimeline(){
  const name=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],p.c].filter(Boolean).join(' · ')
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  let html='<div class="mapAxis"><strong>Publication</strong>'+mapYears.map(y=>`<button data-column="${y}" aria-pressed="${highlightedYear===y}" aria-label="Highlight ${y}">${y}</button>`).join('')+'</div>'
- for(const [key,,,heading] of sections){
-  const group=papers.filter(p=>sectionFor(p)===key&&!hidden.has(p.id)&&p.search.includes(term))
+ const controls=[['continents','Continent Sections',mapContinents],['countries','Country Sections',mapCountries]].map(([kind,label,on])=>
+  '<label><input type="checkbox" data-group="'+kind+'" onchange="regroupTimeline(this)" '+(on?'checked':'')+'>'+label+'</label>').join('')
+ const groups=timelineGroups(term)
+ if(!groups.length)html+='<div class="mapGroup"><b>No matching publications'+controls+'</b></div>'
+ for(const [key,heading,group] of groups){
   group.sort((a,b)=>pinOrder(a)-pinOrder(b)||a.years.localeCompare(b.years)||name(a).localeCompare(name(b)))
-  html+='<div class="mapGroup"><b><button aria-expanded="'+!folded.has(key)+'" onclick="toggleGroup('+key+')">'+(folded.has(key)?'＋ ':'− ')+heading+' ('+group.length+')</button></b></div>'
+  html+='<div class="mapGroup"><b><button aria-expanded="'+!folded.has(key)+'" data-section="'+escape(String(key))+'" onclick="toggleGroup(this.dataset.section)">'+(folded.has(key)?'＋ ':'− ')+heading+' ('+group.length+')</button>'+controls+'</b></div>'
   if(folded.has(key))continue
   function rows(items){
    let html=''
    for(const p of items){
    const counts=index.coverage[p.id],label=escape(name(p)),first=Object.keys(counts)[0]
-   html+='<div class="mapRow"><div class="mapName"><button aria-label="Hide '+label+'" onclick="mapSelect('+p.id+',true)">×</button>'+pinButton(p)+'<button lang="'+titleLang(p)+'" title="'+label+'" data-id="'+p.id+'" data-year="'+first+'">'+label+'</button></div><div class="mapTrack" style="--ink:'+['#327356','#397582','#a16c37'][key]+'">'
+   html+='<div class="mapRow"><div class="mapName"><button aria-label="Hide '+label+'" onclick="mapSelect('+p.id+',true)">×</button>'+pinButton(p)+'<button lang="'+titleLang(p)+'" title="'+label+'" data-id="'+p.id+'" data-year="'+first+'">'+label+'</button></div><div class="mapTrack" style="--ink:'+['#327356','#397582','#a16c37'][sectionFor(p)]+'">'
    for(const [year,n] of Object.entries(counts)){
     const tone=mapTone(p,n)
     const tip=label+' · '+year+' · '+n+' dated'+(relative&&tone?' / ~'+expectedIssues[p.freq]+' expected':'')
@@ -6128,6 +6160,8 @@ function viewHash(){
  if(!timeline.hidden){
   params.set('timeline','1')
   if($('mapFind').value)params.set('mapq',$('mapFind').value)
+  if(mapContinents)params.set('mapContinents','1')
+  if(mapCountries)params.set('mapCountries','1')
   if(folded.size)params.set('fold',[...folded].join(','))
   if(highlightedYear)params.set('highlight',highlightedYear)
   if(heatMode.value==='rate')params.set('heat','rate')
@@ -6205,7 +6239,9 @@ function readHash(hash){
   scope=['month','year'].includes(view)?view:'day'
   heatMode.value=params.get('heat')==='rate'?'rate':'count'
   folded.clear()
-  for(const k of (params.get('fold')||'').split(','))if(['0','1','2'].includes(k))folded.add(+k)
+  mapContinents=params.get('mapContinents')==='1'
+  mapCountries=params.get('mapCountries')==='1'
+  for(const k of (params.get('fold')||'').split(','))if(k)folded.add(k)
   highlightedYear=valid(params.get('highlight')+'-01-01')?+params.get('highlight'):null
   showTimeline(params.get('mapq')||'')
  }else if(valid(date))go(date,['month','year'].includes(view)?view:'day')
