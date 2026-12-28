@@ -165,7 +165,9 @@ button.cadence{border:none;padding:1px 5px;min-height:0}
 button.cadence.daily{background:transparent;color:var(--accent);padding:1px 0;font:500 12px system-ui}
 button.cadence:hover,button.language:hover{text-decoration:underline}
 button.shenInfo{width:23px;height:23px;padding:0;border:1px solid currentColor;border-radius:50%;font:italic bold 15px Georgia;color:var(--accent);background:transparent}
-.shen{position:relative;display:inline-flex;gap:6px;align-items:center;justify-content:end;flex-wrap:wrap}
+.entry .actions:has(.shen){max-width:none;flex-shrink:0}
+.shen{position:relative;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.shen [role=tooltip]{white-space:normal}
 .shen [role=tooltip]{display:none;position:absolute;right:0;bottom:calc(100% + 4px);width:min(265px,75vw);z-index:4;background:#193e2a;color:white;border-radius:6px;padding:10px 12px;text-align:left;font:13px/1.45 system-ui;box-shadow:0 3px 10px #16382122}
 .shenInfo[aria-expanded=true]+span,.shenInfo:focus-visible+span{display:block}
 @media(hover:hover){.shenInfo:hover+span{display:block}}
@@ -4226,7 +4228,7 @@ document.addEventListener('keydown',event=>{
  }
 })
 function shenLink(year){
- return `<span class="shen"><a href="https://archive.org/details/shenbao-archive?and%5B%5D=year%3A%22${year}%22" target="_blank" rel="noopener">Browse ${year} ↗</a><button class="shenInfo" aria-expanded="false" aria-describedby="shenInfo" aria-label="About missing Shenbao dates">i</button><span role="tooltip" id="shenInfo">Some Shenbao issues in ${year} lack exact dates. Browse the year to find them. Only dated issues count toward these results.</span></span>`
+ return `<span class="shen"><button class="shenInfo" aria-expanded="false" aria-describedby="shenInfo" aria-label="About missing Shenbao dates">i</button><span role="tooltip" id="shenInfo">Some Shenbao issues in ${year} lack exact dates. Browse the year to find them. Only dated issues count toward these results.</span><a href="https://archive.org/details/shenbao-archive?and%5B%5D=year%3A%22${year}%22" target="_blank" rel="noopener">Browse ${year} ↗</a></span>`
 }
 function activeVolumes(date,view){
  if(!bundleToggle.checked)return []
