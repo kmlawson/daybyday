@@ -707,7 +707,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <label>Group by <select id="clGroup"><option>Date</option><option>Publication</option><option>Country</option><option>Continent</option><option>City</option></select></label>
 <label>Names <select id="clNames"><option>Full titles</option><option>Abbreviations</option><option>Custom names</option></select></label>
 <label id="clDatesLabel"><input type="checkbox" id="clDates">Group by date</label>
-<button id="clCollapse">Collapse all</button>
+<button id="clExpand">Unfold All</button><button id="clCollapse">Collapse All</button>
 </div></div>
 <div id="clResults"></div>
 </section>
@@ -6538,7 +6538,7 @@ async function clYear(y){
  clYears.set(y,records)
  return records
 }
-function clBlock(parent,label,count,fill,p){
+function clBlock(parent,label,count,fill,p,defer=false){
  const key=JSON.stringify([parent.dataset.path||'',p?p.id:label])
  const el=document.createElement('details'),head=document.createElement('summary')
  el.dataset.path=key
@@ -6548,22 +6548,43 @@ function clBlock(parent,label,count,fill,p){
  head.append(total)
  if(p){head.title=clFull(p)+' · '+p.c;clPaint(p,head)}
  el.append(head)
- let ready=false
- el.ontoggle=async()=>{
-  if(!el.open||ready)return
-  ready=true
-  const body=document.createElement('div')
-  body.dataset.path=key
-  el.append(body)
+ let body
+ async function populate(){
+  if(!el.isConnected||!el.open)return
+  clNear?.unobserve(body)
+  body.style.minHeight=''
+  body.replaceChildren()
   try{await fill(body)}
   catch(err){
    console.error(err)
-   body.textContent='Unable to load issues. Close and reopen to retry.'
-   el.addEventListener('toggle',()=>{body.remove();ready=false},{once:true})
+   const retry=document.createElement('button')
+   retry.textContent='Retry loading issues'
+   retry.onclick=populate
+   body.replaceChildren(retry)
   }
  }
+ function reveal(){
+  if(body||!el.open||!el.isConnected)return
+  body=document.createElement('div')
+  body.dataset.path=key
+  el.append(body)
+  const eagerLimit=defer==='month'?60:2
+  const started=clStarted.get(defer)||0
+  if(defer&&clNear&&started>=eagerLimit){
+   // Reserve scroll space without constructing decades of offscreen rows.
+   body.style.minHeight=Math.min(24000,count*56)+'px'
+   body.textContent='Loading…'
+   body.populate=populate
+   clNear.observe(body)
+  }else{
+   if(defer)clStarted.set(defer,started+(defer==='month'?count:1))
+   populate()
+  }
+ }
+ el.ontoggle=reveal
  parent.append(el)
- if(clRestore.has(key))el.open=true
+ el.open=clRestore.has(key)?!clExpanded:clExpanded
+ if(el.open)reveal()
  return el
 }
 function clIssue(parent,item){
@@ -6593,7 +6614,7 @@ function clDatesTree(parent,items,level){
   clBlock(parent,title,rows.length,body=>{
    if(level===7)clDatesTree(body,rows,10)
    else for(const row of rows)clIssue(body,row)
-  })
+  },null,level===7?'month':false)
  }
 }
 function clChronology(parent,list,region){
@@ -6608,10 +6629,11 @@ function clChronology(parent,list,region){
   clBlock(parent,y,count,async body=>{
    body.textContent='Loading '+y+'…'
    const data=await clYear(y)
+   if(!body.isConnected)return
    const items=ids.flatMap(id=>data.get(id)||[]).sort((a,b)=>a.date.localeCompare(b.date))
    body.replaceChildren()
    clDatesTree(body,items,7)
-  })
+  },null,'year')
  }
 }
 function clFlat(parent,p,region){
@@ -6646,7 +6668,8 @@ function clFlat(parent,p,region){
  next.onclick=more
  more()
 }
-let clObservers=[],clRestore=new Set()
+const clStarted=new Map()
+let clObservers=[],clRestore=new Set(),clExpanded=true,clNear
 function clRender(edit=true){
  const list=[...cl.items.keys()].map(id=>papers[id])
  clShort=clShortNames(list)
@@ -6660,14 +6683,28 @@ function clRender(edit=true){
  const results=$('clResults')
  clObservers.forEach(o=>o.disconnect());clObservers=[]
  const mode=cl.group+'-'+cl.dates
- clRestore=new Set(mode===results.dataset.mode?[...results.querySelectorAll('details[open]')].map(el=>el.dataset.path):[])
+ if(mode!==results.dataset.mode){
+  clExpanded=true
+  clRestore.clear()
+ }else for(const el of results.querySelectorAll('details')){
+  if(el.open===clExpanded)clRestore.delete(el.dataset.path)
+  else clRestore.add(el.dataset.path)
+ }
+ clStarted.clear()
+ clNear=null
+ if(list.reduce((n,p)=>n+p.total,0)>500&&'IntersectionObserver' in window){
+  clNear=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting)entry.target.populate()
+  },{rootMargin:'1000px'})
+  clObservers.push(clNear)
+ }
  results.dataset.mode=mode
  results.replaceChildren()
  if(!cl.group)return clChronology(results,list)
  function byTitle(parent,group,region){
   for(const p of group){
    const n=cl.group===2?Object.entries(index.coverage[p.id]).reduce((sum,[y,v])=>sum+(countryAt(p,y)===region?v:0),0):p.total
-   clBlock(parent,clName(p),n,body=>cl.dates?clChronology(body,[p],region):clFlat(body,p,region),p)
+   clBlock(parent,clName(p),n,body=>cl.dates?clChronology(body,[p],region):clFlat(body,p,region),p,!cl.dates)
   }
  }
  if(cl.group===1)return byTitle(results,list)
@@ -6700,7 +6737,14 @@ function clStart(){
  $('clGroup').onchange=e=>{cl.group=e.target.selectedIndex;clRender(false)}
  $('clNames').onchange=e=>{cl.names=e.target.selectedIndex;clRender(false)}
  $('clDates').onchange=e=>{cl.dates=e.target.checked;clRender(false)}
- $('clCollapse').onclick=()=>{clRestore.clear();for(const el of $('clResults').querySelectorAll('details[open]'))el.open=false}
+ $('clExpand').onclick=()=>setExpansion(true)
+ $('clCollapse').onclick=()=>setExpansion(false)
+ function setExpansion(expanded){
+  clExpanded=expanded
+  clRestore.clear()
+  $('clResults').replaceChildren()
+  clRender(false)
+ }
  $('clCopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(location.href);$('clCopy').textContent='Copied'}
   catch{prompt('Copy this link',location.href)}
