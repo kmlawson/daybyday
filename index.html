@@ -171,6 +171,15 @@ button.titleLink{font:inherit;color:inherit;letter-spacing:inherit;background:tr
 button.titleLink:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #publication{width:min(940px,96vw);max-height:90dvh;padding:0 16px 16px;overscroll-behavior:contain}
 #publication .bar{position:sticky;top:0;background:#f4f5f3;margin:0;padding:12px 0;z-index:2;gap:8px;border-bottom:1px solid var(--line)}
+#pubName{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#pubName::after{content:' ↗';font:16px system-ui}
+#publicationPage{max-width:1080px;margin:0 auto}
+#publicationPage h2{font-size:clamp(22px,3vw,32px);overflow-wrap:anywhere;margin:18px 0 5px}
+#publicationPage .bar{position:sticky;top:0;z-index:2;padding:8px 0;background:#f4f5f3;border-bottom:2px solid var(--accent);font-size:14px}
+#publicationPage select{width:auto}
+#pageList details{scroll-margin-top:74px;content-visibility:auto;contain-intrinsic-size:auto 360px}
+#pageList summary{font-size:20px}
+#pageList .issues{margin:0}
 #publication h2{font-size:22px;flex:1 1 180px}
 #publication summary{font-size:19px}
 #publication .issues{margin:0}
@@ -651,14 +660,19 @@ details:not([open])>summary button.sectionPin{height:24px}
 <button type="button" id="mobileBundles" aria-pressed="true">Bundles</button>
 <button type="button" id="mobileContinents" aria-pressed="false">Continent View</button>
 </div>
-<div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles" checked> Include bundles</label><label class="bundleToggle"><input type="checkbox" id="continents"> Continent View</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option><option>Opinionated</option></select></label></div>
+<div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles" checked> Include bundles</label><label class="bundleToggle"><input type="checkbox" id="continents"> Continent View</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option><option>Country</option><option>Opinionated</option></select></label></div>
 <div id="grouping" hidden><button onclick="setLayout(false)">By publication</button><button onclick="setLayout(true)">By day</button></div>
 <div id="shenCalendar"></div><div id="loadMessage" role="status" hidden></div><div id="byDate" hidden></div><div id="byTitle">
 <details open><summary>English &amp; other European languages <b id="ec"></b></summary><div id="en"></div></details>
 <details open><summary>Chinese, Japanese &amp; Korean <b id="oc"></b></summary><div id="other"></div></details>
 <details open id="worldSection"><summary>Publications Beyond East Asia <b id="wc"></b></summary><p class="scopeNote">Newspapers and periodicals published outside East Asia and Singapore.</p><div id="world"></div></details>
 </div><footer>Day by Day &nbsp; · &nbsp; <a href="https://archive.org/">Internet Archive</a></footer></main>
-<dialog id="publication" aria-labelledby="pubName"><div class="bar"><h2 id="pubName"></h2><select id="pubYear" aria-label="Jump to year"></select><button onclick="$('publication').close()">Close</button></div><div id="pubList"></div></dialog>
+<section id="publicationPage" hidden aria-labelledby="pageName">
+<h2 id="pageName"></h2>
+<div class="bar"><span id="pageMeta"></span><label>Jump to year <select id="pageYear"></select></label></div>
+<div id="pageList"></div>
+</section>
+<dialog id="publication" aria-labelledby="pubName"><div class="bar"><h2><a id="pubName" title="Open the full publication page"></a></h2><select id="pubYear" aria-label="Jump to year"></select><button onclick="$('publication').close()">Close</button></div><div id="pubList"></div></dialog>
 <dialog id="prefs"><div class="bar"><h2>Publications</h2><button onclick="prefs.close()">Done</button></div><button onclick="toggleAll(true)">Select all</button> <button onclick="toggleAll(false)">Clear all</button><input type="search" id="findPaper" placeholder="Filter publications by name or city" aria-label="Filter publication options"><div class="readingControls" id="pickerReading"></div><div id="choices"></div></dialog>
 <dialog id="info"><div class="bar"><h2>About the index</h2><button onclick="info.close()">Close</button></div>
 <p>You can download this entire site and its data here: <a href="https://github.com/kmlawson/daybyday" target="_blank" rel="noopener noreferrer">Day by Day GitHub repository ↗</a>.</p>
@@ -4021,6 +4035,7 @@ function compare(a,b,date=selected){
  switch($('sortOrder').value){
  case 'Opinionated':return b.importance-a.importance||alphabetical(a,b)
  case 'Publication Title':return title
+ case 'Country':return a.r.localeCompare(b.r,'en')||title
  case 'City':return a.c.localeCompare(b.c)||title
  default:return b.total-a.total||title
  }
@@ -4428,10 +4443,35 @@ function publicationItems(p,year){
  }
  return items.sort((a,b)=>a.date.localeCompare(b.date))
 }
-function openPublication(id,issueDate=selected){
- const p=papers[id],list=$('pubList'),select=$('pubYear'),dialog=$('publication')
- $('pubName').lang=titleLang(p)
- $('pubName').textContent=[...(tokyoTimes(p)?[masthead(issueDate)]:p.names[0]==='Japan Times'?[p.names[0]]:p.names),p.c].filter(Boolean).join(' · ')
+const siteTitle=document.title
+function showPublicationPage(id){
+ navigation++
+ $('publication').close()
+ closeTimeline()
+ mainView.hidden=chooser.hidden=true
+ $('publicationPage').hidden=false
+ openPublication(id,'',true)
+ document.title=$('pageName').textContent+' — Day by Day'
+ window.scrollTo(0,0)
+}
+function openPublication(id,issueDate=selected||'',full=false){
+ const p=papers[id],list=$(full?'pageList':'pubList'),select=$(full?'pageYear':'pubYear'),dialog=$('publication')
+ const heading=$(full?'pageName':'pubName')
+ $('pubName').dataset.route='publication/'+index.publicationIds[id]
+ if(!full)heading.href='#'+heading.dataset.route
+ else $('pageMeta').textContent=[p.l,p.years].join(' · ')
+ const ticket=navigation
+ let queue=Promise.resolve()
+ function loadYear(y){
+  if(!full)return ensureChunk(y)
+  if(!index.chunks||loaded.has(chunkStart(y)))return null
+  // Queue across years so a century-long run does not request every file at once.
+  const task=queue.then(()=>ticket===navigation?ensureChunk(y):null)
+  queue=task.catch(()=>{})
+  return task
+ }
+ heading.lang=titleLang(p)
+ heading.textContent=[...(tokyoTimes(p)?[full?'The Japan Times':masthead(issueDate)]:p.names[0]==='Japan Times'?[p.names[0]]:p.names),p.c].filter(Boolean).join(' · ')
  list.replaceChildren()
  if(p.bundle){
   const note=document.createElement('p')
@@ -4459,8 +4499,8 @@ function openPublication(id,issueDate=selected){
   block.innerHTML=`<summary>${y} <b> ${count} ${p.bundle?'bundles':(index.years[y]||[]).some(([pid])=>pid===p.id)?'numbered issues':'dated'}</b></summary>`
   if(volumes.length)block.querySelector('b').textContent=(count?count+' dated · ':'')+volumes.length+(volumes.length===1?' bundle':' bundles')
   block.ontoggle=()=>{
-   if(!block.open||block.children.length>1)return
-   const wait=count&&ensureChunk(y)
+   if(!block.open||block.children.length>1||!block.isConnected||full&&ticket!==navigation)return
+   const wait=count&&loadYear(y)
    if(wait){
     const notice=document.createElement('p')
     notice.textContent='Loading '+y+'…'
@@ -4475,12 +4515,14 @@ function openPublication(id,issueDate=selected){
   }
   list.append(block)
   select.add(new Option(y,y))
+  if(full){block.open=true;block.ontoggle()}
  }
  select.onchange=()=>{
-  const block=list.children[select.selectedIndex]
+  const block=list.querySelectorAll('details')[select.selectedIndex]
   if(!block)return
   block.open=true
   block.ontoggle()
+  if(full){block.scrollIntoView();return}
   if(tokyoTimes(p)){
    const year=select.value
    const date=year===issueDate.slice(0,4)?issueDate:year+'-01-01'
@@ -4488,6 +4530,7 @@ function openPublication(id,issueDate=selected){
   }
   dialog.scrollTop=block.offsetTop-dialog.querySelector('.bar').offsetHeight
  }
+ if(full)return
  if(years.has(issueDate.slice(0,4)))select.value=issueDate.slice(0,4)
  dialog.showModal()
  select.onchange()
@@ -4703,6 +4746,11 @@ function drawDirectory(){
  syncHash()
 }
 function closeTimeline(){
+ if(!$('publicationPage').hidden){
+  $('publicationPage').hidden=true
+  $('pageList').replaceChildren()
+  document.title=siteTitle
+ }
  if(!timeline.hidden){batches=[];$('mapGrid').replaceChildren()}
  directory.hidden=true
  $('directoryOpen').hidden=false
@@ -4828,9 +4876,12 @@ $('mapGrid').onclick=e=>{
  }
  if(year)openPublication(+id,year+'-01-01')
 }
+// Keep existing sort codes stable when the menu order changes.
+const sortCodes=['Total Issues','Publication Title','City','Opinionated','Country']
 function viewHash(){
+ if(!$('publicationPage').hidden)return $('pubName').dataset.route
  const params=new URLSearchParams()
- for(const [k,v] of Object.entries({q:$('query').value,region:regionMenu.value,city:$('city').value,lang:language,off:[...excludedLanguages].join(','),freq:frequency,sort:$('sortOrder').selectedIndex||'',layout:byDay?'days':'',p:encodeSelection()})){
+ for(const [k,v] of Object.entries({q:$('query').value,region:regionMenu.value,city:$('city').value,lang:language,off:[...excludedLanguages].join(','),freq:frequency,sort:sortCodes.indexOf($('sortOrder').value)||'',layout:byDay?'days':'',p:encodeSelection()})){
   if(v)params.set(k,v)
  }
  if(!timeline.hidden){
@@ -4863,6 +4914,10 @@ function syncHash(){
  if(location.hash.slice(1)!==value)history.replaceState(null,'',location.href.split('#')[0]+(value?'#'+value:''))
 }
 function readHash(hash){
+ if(/^publication\/\d+$/.test(hash)){
+  const id=index.publicationIds.indexOf(Number(hash.split('/')[1]))
+  if(id!==-1)return showPublicationPage(id)
+ }
  const [path,query]=hash.split('?')
  const [date,view]=path.split('/')
  const params=new URLSearchParams(query)
@@ -4880,7 +4935,7 @@ function readHash(hash){
  excludedLanguages.clear()
  if(!language)for(const l of (params.get('off')||'').split(','))if(langs.includes(l)||additional.includes(l))excludedLanguages.add(l)
  frequency=frequencies.includes(params.get('freq'))?params.get('freq'):''
- $('sortOrder').selectedIndex=['1','2','3'].includes(params.get('sort'))?Number(params.get('sort')):0
+ $('sortOrder').value=sortCodes[Number(params.get('sort'))]||sortCodes[0]
  byDay=params.get('layout')==='days'
  continentToggle.checked=params.get('continents')==='1'
  globalHeat=params.get('global')==='1'
