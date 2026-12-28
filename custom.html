@@ -699,6 +699,10 @@ details:not([open])>summary button.sectionPin{height:24px}
 #customPage button:disabled{opacity:.4}
 #customPage label{display:inline-flex;gap:6px;align-items:center}
 #customPage .clBar,#clStats,.clHead{font-size:14px}
+#clTitles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#clTitles button{font:600 14px system-ui;color:var(--accent);max-width:100%;overflow-wrap:anywhere;background-color:white}
+#clTitles button.clTint{border-left:4px solid var(--mark);background-color:color-mix(in srgb,var(--mark) 13%,white)}
+#clTitles button:is(:hover,:focus-visible){background:var(--accent);color:white}
 #clStats{color:#526859;margin-bottom:12px}
 @media(max-width:650px){
  .clEdit{grid-template-columns:minmax(0,1fr) auto;font-size:14px}
@@ -714,6 +718,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <section hidden id="customPage">
 <div class="clHead"><h2>Custom List</h2><a id="clRevise">Edit selection</a><button id="clCopy">Copy link</button></div>
 <div id="clStats" role="status"></div>
+<div id="clTitles" role="group" aria-label="Selected publications"></div>
 <div id="clOptions">
 <details id="clManage"><summary>Order, names &amp; colors</summary>
 <p>Move publications up or down to set their order. Assign colors to up to ten titles. Names and colors are included in the link.</p>
@@ -5754,7 +5759,7 @@ function openPublication(id,issueDate=selected||'',full=false){
  const p=papers[id],list=$(full?'pageList':'pubList'),select=$(full?'pageYear':'pubYear'),dialog=$('publication')
  const heading=$(full?'pageName':'pubName')
  $('pubName').dataset.route='publication/'+index.publicationIds[id]
- if(!full)heading.href='#'+heading.dataset.route
+ if(!full)heading.href=(clPage?'index.html#':'#')+heading.dataset.route
  else {
   const city=['Various','Unspecified','Unknown',p.r].includes(p.c)?'':p.c
   $('pageMeta').textContent=[p.l,p.years,totalLabel(p),city].filter(Boolean).join(' · ')
@@ -5805,9 +5810,15 @@ function openPublication(id,issueDate=selected||'',full=false){
   const block=document.createElement('details')
   block.innerHTML=`<summary>${y} <b> ${count} ${p.bundle?'bundles':(index.years[y]||[]).some(([pid])=>pid===p.id)?'numbered issues':'dated'}</b></summary>`
   if(volumes.length)block.querySelector('b').textContent=(count?count+' dated · ':'')+volumes.length+(volumes.length===1?' bundle':' bundles')
+  let runItems
   block.ontoggle=()=>{
    if(!block.open||block.children.length>1||!block.isConnected||full&&ticket!==navigation)return
-   const wait=count&&loadYear(y)
+   const wait=count&&(clPage
+    ? !runItems&&clYear(y,[id]).then(records=>{
+       runItems=records.get(id).filter(item=>!item.volume)
+        .map(item=>({date:item.date,identifier:item.key})).sort((a,b)=>a.date.localeCompare(b.date))
+      })
+    : loadYear(y))
    if(wait){
     const notice=document.createElement('p')
     notice.textContent='Loading '+y+'…'
@@ -5815,7 +5826,7 @@ function openPublication(id,issueDate=selected||'',full=false){
     wait.then(()=>{notice.remove();block.ontoggle()},()=>loadingMessage(notice,y,()=>{notice.remove();block.ontoggle()}))
     return
    }
-   const items=index.coverage?publicationItems(p,y):years.get(y)
+   const items=runItems||(index.coverage?publicationItems(p,y):years.get(y))
    if(items.some(m=>m.date.length===4))block.querySelector('b').textContent=count+' issues'+(volumes.length?' · '+volumes.length+' bundles':'')
    if(shen&&index.shenYears.includes(y))block.insertAdjacentHTML('beforeend',external('https://archive.org/details/shenbao-archive?and%5B%5D=year%3A%22'+y+'%22','Browse '+y+' including undated issues'))
    if(items.length)block.append(issuePanel(items,true,p))
@@ -6808,6 +6819,17 @@ let clObservers=[],clRestore=new Set(),clExpanded=true,clNear
 function clRender(edit=true){
  const list=[...cl.items.keys()].map(id=>papers[id])
  clShort=clShortNames(list)
+ $('clTitles').replaceChildren(...list.map(p=>{
+  const button=document.createElement('button')
+  button.textContent=clName(p)
+  button.lang=titleLang(p)
+  button.title=[clFull(p),p.c,p.years].filter(Boolean).join(' · ')
+  button.setAttribute('aria-label','Open '+button.title)
+  button.setAttribute('aria-haspopup','dialog')
+  clPaint(p,button)
+  button.onclick=()=>openPublication(p.id)
+  return button
+ }))
  clSave()
  if(edit)clEditor(list)
  $('clGroup').selectedIndex=cl.group
