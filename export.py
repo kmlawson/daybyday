@@ -26,6 +26,8 @@ with (out / 'publications.csv').open('w', encoding='utf-8-sig', newline='') as f
         w.writerow([pid,title,'; '.join(names),city,region,lang,section,freq,first,last,sum(db['coverage'][i].values())])
 
 def link(key):
+    if key.startswith('the-tatler/1938/') and key.endswith('.rar/'):
+        return 'https://archive.org/download/'+key
     if re.fullmatch(r'[a-zA-Z0-9_-]+@n\d+',key):
         key = key.replace('@','/page/')+'/mode/1up'
     return 'https://archive.org/details/'+key
