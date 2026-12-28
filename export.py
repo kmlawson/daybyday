@@ -3,7 +3,6 @@ import csv, gzip, json, io, re, hashlib
 from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
-from urllib.parse import quote
 
 root = Path(__file__).resolve().parent
 page = (root / 'index.html').read_text(encoding='utf-8')
@@ -27,8 +26,6 @@ with (out / 'publications.csv').open('w', encoding='utf-8-sig', newline='') as f
         w.writerow([pid,title,'; '.join(names),city,region,lang,section,freq,first,last,sum(db['coverage'][i].values())])
 
 def link(key):
-    if key.startswith('CP197301/'):
-        return 'https://archive.org/download/'+quote(key)
     if re.fullmatch(r'[a-zA-Z0-9_-]+@n\d+',key):
         key = key.replace('@','/page/')+'/mode/1up'
     return 'https://archive.org/details/'+key
