@@ -84,7 +84,7 @@ with ExitStack() as stack:
                     emit(i,month,key,'bundle' if i in monthly_bundles else 'issue',note=db['bundledTitles'].get(key,''))
     for year,rows in db['years'].items():
         for i,key in rows:
-            emit(i,year,key)
+            emit(i,year,key,note=db.get('numberedLabels',{}).get(key,''))
     for i,rows in db['volumes'].items():
         for first,last,key,note in rows:
             emit(int(i),first,key,'bundle',last,note)
