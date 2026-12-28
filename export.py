@@ -48,6 +48,7 @@ translations = {}
 def emit(i, date, key, kind='issue', end='', note=''):
     year = int(date[:4])
     counts[i][str(year)] += 1
+    note = db.get('reportLabels',{}).get(key,note)
     alt = db['alternates'].get(key,[])
     if note.startswith('alt='):
         alt, note = [note[4:]], ''
