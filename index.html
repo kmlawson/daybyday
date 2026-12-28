@@ -656,7 +656,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <div id="shenCalendar"></div><div id="loadMessage" role="status" hidden></div><div id="byDate" hidden></div><div id="byTitle">
 <details open><summary>English &amp; other European languages <b id="ec"></b></summary><div id="en"></div></details>
 <details open><summary>Chinese, Japanese &amp; Korean <b id="oc"></b></summary><div id="other"></div></details>
-<details open id="worldSection"><summary>Other Publications <b id="wc"></b></summary><p class="scopeNote">Newspapers and periodicals published outside East Asia and Singapore.</p><div id="world"></div></details>
+<details open id="worldSection"><summary>Publications Beyond East Asia <b id="wc"></b></summary><p class="scopeNote">Newspapers and periodicals published outside East Asia and Singapore.</p><div id="world"></div></details>
 </div><footer>Day by Day &nbsp; · &nbsp; <a href="https://archive.org/">Internet Archive</a></footer></main>
 <dialog id="publication" aria-labelledby="pubName"><div class="bar"><h2 id="pubName"></h2><select id="pubYear" aria-label="Jump to year"></select><button onclick="$('publication').close()">Close</button></div><div id="pubList"></div></dialog>
 <dialog id="prefs"><div class="bar"><h2>Publications</h2><button onclick="prefs.close()">Done</button></div><button onclick="toggleAll(true)">Select all</button> <button onclick="toggleAll(false)">Clear all</button><input type="search" id="findPaper" placeholder="Filter publications by name or city" aria-label="Filter publication options"><div class="readingControls" id="pickerReading"></div><div id="choices"></div></dialog>
@@ -4034,7 +4034,7 @@ function editionLabel(m,i,a){
  if(m.identifier.startsWith('shanghaijewishch00unse@'))return 'View scan'
  return a.length>1?'Record '+(i+1):'Read issue'
 }
-const sections=[[0,'en','ec','English &amp; other European languages'],[1,'other','oc','Chinese, Japanese &amp; Korean'],[2,'world','wc','Other Publications']]
+const sections=[[0,'en','ec','English &amp; other European languages'],[1,'other','oc','Chinese, Japanese &amp; Korean'],[2,'world','wc','Publications Beyond East Asia']]
 function sectionFor(p){
  if(p.id>=index.worldStart&&p.id!==index.lion)return 2
  return ['Chinese','Japanese','Korean'].includes(p.l)?1:0
