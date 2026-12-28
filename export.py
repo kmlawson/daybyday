@@ -80,9 +80,9 @@ with ExitStack() as stack:
             for i,key,issued in rows:
                 if issued.startswith(month):
                     emit(i,month,key,'bundle' if i in monthly_bundles else 'issue',note=db['bundledTitles'].get(key,''))
-    for year,rows in db['years'].items():
-        for i,key in rows:
-            emit(i,year,key,note=db.get('numberedLabels',{}).get(key,''))
+        for year,rows in block['years'].items():
+            for i,key in rows:
+                emit(i,year,key,note=block['numberedLabels'].get(key,''))
     for i,rows in db['volumes'].items():
         for first,last,key,note in rows:
             emit(int(i),first,key,'bundle',last,note)
