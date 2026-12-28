@@ -671,6 +671,15 @@ details:not([open])>summary button.sectionPin{height:24px}
 #customPage details details summary{font:600 15px system-ui}
 #customPage details details details summary{font-size:14px}
 #clResults summary{padding-block:6px}
+.clDays{
+ display:grid;gap:6px 8px;margin-block:5px;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--day-width),16%)),1fr));
+ align-items:start
+}
+#customPage .clDays>details{padding:0;min-width:0}
+#customPage .clDays>details>summary{font-size:13px;gap:5px;padding:6px 5px;font-variant-numeric:tabular-nums}
+#customPage .clDays summary small{font-size:12px}
+#customPage .clDays .clIssue{margin-block:3px 0}
 #customPage .clIssue{display:inline-flex;vertical-align:middle;max-width:calc(100% - 5px);margin:3px 5px 3px 0;align-items:stretch;flex-wrap:wrap;background-color:white;border:1px solid #cbdbcf;border-radius:5px;font:14px system-ui}
 #customPage .clIssue.clTint{background-color:color-mix(in srgb,var(--mark) 13%,white);border-left:4px solid var(--mark)}
 .clIssue time{font-variant-numeric:tabular-nums;font-size:12px;color:#485c50;white-space:nowrap}
@@ -6700,9 +6709,22 @@ function clDatesTree(parent,items,level){
   if(!buckets.has(key))buckets.set(key,[])
   buckets.get(key).push(item)
  }
+ // Keep undated-in-month issues above the grid. Size columns using the
+ // upper quartile so a single crowded date doesn't widen the whole month.
+ let target=parent
+ if(level===10&&buckets.size){
+  const sizes=[...buckets.values()].map(rows=>rows.length).sort((a,b)=>a-b)
+  const density=sizes[Math.ceil(sizes.length*.75)-1]
+  target=document.createElement('div')
+  target.className='clDays'
+  target.dataset.path=parent.dataset.path
+  const width=density===1?156:density===2?208:density<=4?268:density<=8?360:density<=16?490:650
+  target.style.setProperty('--day-width',width+'px')
+  parent.append(target)
+ }
  for(const [key,rows] of buckets){
   const title=level===7?formatMonth.format(new Date(key+'-01')):new Date(key).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
-  clBlock(parent,title,rows.length,body=>{
+  clBlock(target,title,rows.length,body=>{
    if(level===7)clDatesTree(body,rows,10)
    else for(const row of rows)clIssue(body,row,true)
   },null,level===7?'month':false)
