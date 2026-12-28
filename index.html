@@ -157,6 +157,8 @@ article .publicationInfo{position:relative;padding-left:21px}
  #languages{position:absolute;right:0;top:calc(100% + 5px);z-index:10;flex-direction:column;padding:6px;background:white;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 15px #13291920}
  #languageBox #languages button{padding:10px 14px;min-width:148px;font-size:14px}
 }
+.countryLink,.entry .countryLink,#dirRows .countryLink{font:inherit;color:var(--accent);border:0;background:none;padding:0;min-height:0;text-decoration:underline;text-decoration-color:#9cb4a2;text-underline-offset:2px;cursor:pointer}
+.countryLink:hover,.entry .countryLink:hover,#dirRows .countryLink:hover{text-decoration-color:currentColor}
 .entry .language{padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:#9cb4a2;text-underline-offset:2px}
 @media(max-width:550px){#languages button{flex:1;padding:8px 3px}}
 button.cadence{border:none;padding:1px 5px;min-height:0}
@@ -177,6 +179,9 @@ button.titleLink:hover{text-decoration:underline;text-decoration-thickness:1px;t
 #publicationPage h2{font-size:clamp(22px,3vw,32px);overflow-wrap:anywhere;margin:18px 0 5px}
 #publicationPage .bar{position:sticky;top:0;z-index:2;padding:8px 0;background:#f4f5f3;border-bottom:2px solid var(--accent);font-size:14px}
 #publicationPage select{width:auto}
+#pageMeta{line-height:1.55;flex:1 1 210px}
+#pageMeta a{text-decoration:underline;text-underline-offset:2px}
+#publicationPage .bar label{white-space:nowrap}
 #pageList details{scroll-margin-top:74px;content-visibility:auto;contain-intrinsic-size:auto 360px}
 #pageList summary{font-size:20px}
 #pageList .issues{margin:0}
@@ -634,7 +639,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <section id="directory" hidden>
 <div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
-<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
+<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
@@ -3750,13 +3755,32 @@ const regionMenu=$('region')
 regionMenu.replaceChildren(new Option('All regions',''))
 for(const name of primaryRegions)regionMenu.add(new Option(name,name))
 regionMenu.append(document.createElement('hr'))
-const remainingRegions=[...new Set(papers.map(p=>p.r))].filter(r=>r&&!primaryRegions.includes(r))
+const remainingRegions=[...new Set([...papers.map(p=>p.r),'North Korea','South Korea'])].filter(r=>r&&!primaryRegions.includes(r))
 for(const name of remainingRegions.sort((a,b)=>a.localeCompare(b,'en')))regionMenu.add(new Option(name,name))
+function countryAt(p,stamp=selected){
+ if(p.r!=='Korea'||!stamp||String(stamp).slice(0,4)<='1945')return p.r
+ return p.cities.includes('Pyongyang')?'North Korea':'South Korea'
+}
+function countries(p){
+ if(p.r!=='Korea')return [p.r]
+ return [...new Set(Object.keys(index.coverage[p.id]).sort().map(y=>countryAt(p,y)))]
+}
+function countryButton(region,directoryMode=false){
+ if(!region||region==='Unspecified')return ''
+ return `<button class="countryLink" data-country="${region}" onclick="${directoryMode?'filterDirectoryCountry':'filterCountry'}(this.dataset.country)">${region}</button>`
+}
+function filterCountry(region){
+ const city=$('city').value
+ regionMenu.value=region
+ cities()
+ if([...$('city').options].some(o=>o.value===city))$('city').value=city
+ render()
+}
 function matchesRegion(p){
  const region=regionMenu.value
- return !region||(region==='Japan Empire'?empireRegions.includes(p.r):p.r===region)
+ return !region||(region==='Japan Empire'?empireRegions.includes(p.r):region==='Korea'?p.r==='Korea':countryAt(p)===region)
 }
-function cities(){options('city','All cities',papers.filter(matchesRegion).flatMap(p=>p.cities))}
+function cities(){options('city','All cities',papers.filter(p=>['North Korea','South Korea'].includes(regionMenu.value)?p.r==='Korea'&&countryAt(p,'1946')===regionMenu.value:matchesRegion(p)).flatMap(p=>p.cities))}
 cities()
 $('region').onchange=()=>{cities();render()}
 $('city').onchange=$('query').oninput=render
@@ -3879,12 +3903,12 @@ for(const p of papers){
  const n=p.names[0]
  p.volumes=index.volumes[p.id]||[]
  p.bundle=['Eichsfeldia','Eichsfelder Volks-Blätter','Der 7. Tag'].includes(n)
- p.total=p.bundle?Object.values(index.coverage[p.id]).reduce((sum,n)=>sum+n,0):total
+ p.total=index.coverage?Object.values(index.coverage[p.id]).reduce((sum,n)=>sum+n,0):total
  p.onlyVolumes=p.volumes.length===p.total
  p.reading=p.l==='Chinese'&&!['吉長日報','長壽'].includes(n)?index.aliases[n]?.find(a=>/^[a-z]/i.test(normalize(a))):index.readings[n]
  p.importance=index.importance[p.id]
  p.alpha=normalize(p.reading||n)
- p.search=searchIndex(p)+(n==='Eichsfeldia'?'|mitteldeutschevolkszeitung|eichsfeldervolksblatt':'')
+ p.search=searchIndex(p)+(p.r==='Korea'?'|'+countries(p).map(normalize).join('|'):'')+(n==='Eichsfeldia'?'|mitteldeutschevolkszeitung|eichsfeldervolksblatt':'')
  p.start=start
 }
 const alphabetical=(a,b)=>a.alpha.localeCompare(b.alpha,'en')||a.c.localeCompare(b.c,'en')
@@ -4035,7 +4059,7 @@ function compare(a,b,date=selected){
  switch($('sortOrder').value){
  case 'Opinionated':return b.importance-a.importance||alphabetical(a,b)
  case 'Publication Title':return title
- case 'Country':return a.r.localeCompare(b.r,'en')||title
+ case 'Country':return countryAt(a,date).localeCompare(countryAt(b,date),'en')||title
  case 'City':return a.c.localeCompare(b.c)||title
  default:return b.total-a.total||title
  }
@@ -4154,7 +4178,7 @@ function render(){
  const bound=activeVolumes(selected||'',scope)
  $('filterToggle').textContent='Filters'+(regionMenu.value||$('city').value||hidden.size?' •':'')
  $('edit').textContent='☷  Select titles'+(hidden.size?' ('+hidden.size+' hidden)':'')
- $('status').innerHTML=(list.reduce((n,p)=>n+grouped.get(p.id).length,0)+bound.reduce((n,x)=>n+x.items.length,0)).toLocaleString()+' records <span class="totals">· Index · '+index.count.toLocaleString()+' records in '+papers.length+' publications</span> '+($('city').value?`<button class="removeCity" aria-label="Clear city filter: ${$('city').value}" onclick="clearCity()">${$('city').value} <span aria-hidden="true">×</span></button>`:'')+languageFilters()+(frequency?`<button class="removeCity removeFrequency" aria-label="Clear frequency filter: ${frequency}" onclick="filterFrequency('')">${frequencyLabel(frequency)} <span aria-hidden="true">×</span></button>`:'')+'<button class="plain" onclick="resetFilters()">Reset filters</button>'
+ $('status').innerHTML=(list.reduce((n,p)=>n+grouped.get(p.id).length,0)+bound.reduce((n,x)=>n+x.items.length,0)).toLocaleString()+' records <span class="totals">· Index · '+index.count.toLocaleString()+' records in '+papers.length+' publications</span> '+($('city').value?`<button class="removeCity" aria-label="Clear city filter: ${$('city').value}" onclick="clearCity()">${$('city').value} <span aria-hidden="true">×</span></button>`:'')+(regionMenu.value?`<button class="removeCity removeCountry" onclick="filterCountry('')">${regionMenu.value} ×</button>`:'')+languageFilters()+(frequency?`<button class="removeCity removeFrequency" aria-label="Clear frequency filter: ${frequency}" onclick="filterFrequency('')">${frequencyLabel(frequency)} <span aria-hidden="true">×</span></button>`:'')+'<button class="plain" onclick="resetFilters()">Reset filters</button>'
  for(const [,body] of continentToggle.checked?sections:continentSections){
   $(body).closest('details').hidden=true
   if($(body).childElementCount)$(body).replaceChildren()
@@ -4235,7 +4259,7 @@ function sectionContent(group,entries,key,summary,shen,volumes){
  const monthly=group.filter(p=>p.bundle)
  if(!monthly.length&&!volumes.length)return publicationRows(regular,entries,key===0,summary,shen)
  const rows=volumes.map(({p,items})=>`<div class="entry"><article data-id="${p.id}"><div class="publicationInfo">${publicationIcon(p)}${pinButton(p)}<h3><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${items[0][0]}-01')">${p.names[0]}</button></h3>
- <small>${p.cities.map((city,i)=>`<button class="tag" onclick="filterCity(${p.id},${i})">${city}</button>`).join('')}${p.l} · ${totalLabel(p)}</small>
+ <small>${p.cities.map((city,i)=>`<button class="tag" onclick="filterCity(${p.id},${i})">${city}</button>`).join('')}${p.l} · ${countryButton(countryAt(p))} · ${totalLabel(p)}</small>
  </div><div class="boundLinks">${items.map(volumeLink).join(' ')}</div></article></div>`)
  return (regular.length?publicationRows(regular,entries,key===0,summary,shen):'')+
   '<div class="bundleList"><h4>Bundles <small>Individual dates may be missing</small></h4>'+
@@ -4253,7 +4277,7 @@ function publicationRows(group,entries,english,summary,shen){
  const cities=p.cities.map((city,i)=>`<button class="tag" onclick="filterCity(${p.id},${i})">${city}</button>`).join('')
  const freq=cadenceAt(p,issues[0]?.date||selected||'')
  const cadence=freq==='Other'?'':`<button class="cadence ${freq.toLowerCase()}" onclick="filterFrequency('${freq}')">${frequencyLabel(freq)}</button>`
- const meta=[...(p.names[0]==='Japan Times'?[]:p.names.slice(1).map(n=>`<span lang="${titleLang(p,n)}">${n}</span>`)),cadence,languageGroup(p)!=='Other'?`<button class="language" onclick="filterLanguage('${p.l}')">${p.l}</button>`:p.l,p.r==='Unspecified'?'':p.r].filter(Boolean)
+ const meta=[...(p.names[0]==='Japan Times'?[]:p.names.slice(1).map(n=>`<span lang="${titleLang(p,n)}">${n}</span>`)),cadence,languageGroup(p)!=='Other'?`<button class="language" onclick="filterLanguage('${p.l}')">${p.l}</button>`:p.l,countryButton(countryAt(p,issues[0]?.date||selected))].filter(Boolean)
  const run=`<span class="run">${totalLabel(p)} · ${p.years}</span>`
  return `<div class="entry${gap?' importanceBreak':''}" data-frequency="${freq}"><article data-id="${p.id}"><div class="publicationInfo">${publicationIcon(p)}${pinButton(p)}<h3><button class="titleLink" lang="${titleLang(p)}" aria-haspopup="dialog" onclick="openPublication(${p.id},'${issues[0]?.date||selected}')">${rowName(p,issues)}</button> ${!issues.length?`<time>${selected.slice(0,4)}</time>`:summary?'':issueDates(p,issues)}</h3><small>${cities}${[...meta,run].join(' · ')}</small></div><div class="actions">${links}${p===shen?(links?'<br>':'')+shenLink(selected.slice(0,4)):''}</div></article></div>`
  }))
@@ -4459,7 +4483,18 @@ function openPublication(id,issueDate=selected||'',full=false){
  const heading=$(full?'pageName':'pubName')
  $('pubName').dataset.route='publication/'+index.publicationIds[id]
  if(!full)heading.href='#'+heading.dataset.route
- else $('pageMeta').textContent=[p.l,p.years].join(' · ')
+ else {
+  const city=['Various','Unspecified','Unknown',p.r].includes(p.c)?'':p.c
+  $('pageMeta').textContent=[p.l,p.years,totalLabel(p),city].filter(Boolean).join(' · ')
+  for(const country of countries(p)){
+   const y=Object.keys(index.coverage[id]).find(y=>countryAt(p,y)===country)
+   if(!y||country==='Unspecified')continue
+   const link=document.createElement('a')
+   link.href='#'+y+'-01-01/year?region='+encodeURIComponent(country)
+   link.textContent=country
+   $('pageMeta').append(' · ',link)
+  }
+ }
  const ticket=navigation
  let queue=Promise.resolve()
  function loadYear(y){
@@ -4643,7 +4678,8 @@ function drawThemes(list){
  const groups=[
   ['China',p=>p.r==='China'],
   ['Colonial Korea',p=>p.r==='Korea'&&Object.keys(index.coverage[p.id]).some(y=>y>=1910&&y<=1945&&(y!=1945||p.start<'1945-08-16'))],
-  ['North Korea',p=>p.r==='Korea'&&p.cities.includes('Pyongyang')],
+  ['North Korea',p=>countries(p).includes('North Korea')],
+  ['South Korea',p=>countries(p).includes('South Korea')],
   ['Japan',p=>p.r==='Japan'],['Taiwan',p=>p.r==='Taiwan'],
   ['Manchuria',p=>p.r==='China'&&(p.cities.some(c=>northeast.has(c))||p.names[0]==='東北日報')]
  ]
@@ -4687,9 +4723,15 @@ function drawThemes(list){
  }
  $('themeTools').hidden=!panel.childElementCount
 }
+let directoryCountry=''
+function filterDirectoryCountry(region){
+ directoryCountry=region
+ dirPage=0
+ drawDirectory()
+}
 function directoryTitles(){
  const term=normalize(dirQuery.value)
- return papers.filter(p=>(worldToggle.checked||sectionFor(p)!==2)&&p.search.includes(term))
+ return papers.filter(p=>(worldToggle.checked||sectionFor(p)!==2)&&(!directoryCountry||p.r===directoryCountry||countries(p).includes(directoryCountry))&&p.search.includes(term))
 }
 function era(year){
  const color=year<1900?'early':year<=1945?'middle':'late'
@@ -4714,8 +4756,11 @@ function exportDirectory(rows){
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function drawDirectory(){
+ $('dirCountry').hidden=!directoryCountry
+ $('dirCountry').textContent=directoryCountry+' ×'
+ const location=(p,links)=>[p.c!==p.r?p.c:'',...countries(p).map(r=>links?countryButton(r,true):r)].filter(Boolean).join(', ')
  const list=directoryTitles()
- const fields=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],[p.c,p.r].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', '),p.l,p.id===index.dongfang?'Monthly / Twice monthly':frequencyLabel(p.freq),+index.stats[p.id][2],+index.stats[p.id][3],p.total]
+ const fields=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],location(p,false),p.l,p.id===index.dongfang?'Monthly / Twice monthly':frequencyLabel(p.freq),+index.stats[p.id][2],+index.stats[p.id][3],p.total]
  const rows=list.map(p=>({p,cells:fields(p)}))
  rows.sort((a,b)=>{
   if(readingGroup(a.p,b.p))return readingGroup(a.p,b.p)
@@ -4727,7 +4772,7 @@ function drawDirectory(){
  $('exportList').onclick=()=>exportDirectory(rows)
  $('dirCount').textContent=list.length.toLocaleString()+' titles'
  $('dirHead').innerHTML=dirFields.map((f,i)=>`<th aria-sort="${dirSort!==i?'none':dirOrder===1?'ascending':'descending'}"><button onclick="sortDirectory(${i})">${f}${i===dirSort?dirOrder===1?' ↑':' ↓':''}</button></th>`).join('')
- $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button></td>${cells.slice(1,6).map((x,i)=>'<td>'+(i>=3?era(x):x)+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
+ $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button></td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i>=3?era(x):x)+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
  if(separate){
   let previous
   for(const [i,row] of [...$('dirRows').rows].entries()){
@@ -4895,6 +4940,7 @@ function viewHash(){
   params.set('publications','1')
   if($('themeColor').checked)params.set('color','issues')
   if($('themeSort').value==='total')params.set('themes','total')
+  if(directoryCountry)params.set('country',directoryCountry)
   if(dirQuery.value)params.set('find',dirQuery.value)
   if(worldToggle.checked)params.set('world','1')
   params.set('order',dirOrder*(dirSort+1))
@@ -4950,6 +4996,7 @@ function readHash(hash){
  if(params.get('publications')==='1'){
   selected=valid(date)?date:undefined
   scope=['month','year'].includes(view)?view:'day'
+  directoryCountry=params.get('country')||''
   dirQuery.value=params.get('find')||''
   worldToggle.checked=params.get('world')==='1'
   const order=Number(params.get('order'))
