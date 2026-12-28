@@ -670,10 +670,16 @@ details:not([open])>summary button.sectionPin{height:24px}
 #customPage details details{padding-left:14px}
 #customPage details details summary{font:600 15px system-ui}
 #customPage details details details summary{font-size:14px}
-#customPage .clIssue{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px;border-top:1px solid #dce4dd;font:14px system-ui}
-.clIssue time{font-variant-numeric:tabular-nums;font-size:13px;color:#526859}
-.clIssue strong{margin-right:auto;overflow-wrap:anywhere}
-.clIssue a{padding:6px 9px;background:white;border:1px solid #cbdbcf;border-radius:5px}
+#clResults summary{padding-block:6px}
+#customPage .clIssue{display:inline-flex;vertical-align:middle;max-width:calc(100% - 5px);margin:3px 5px 3px 0;align-items:stretch;flex-wrap:wrap;background-color:white;border:1px solid #cbdbcf;border-radius:5px;font:14px system-ui}
+#customPage .clIssue.clTint{background-color:color-mix(in srgb,var(--mark) 13%,white);border-left:4px solid var(--mark)}
+.clIssue time{font-variant-numeric:tabular-nums;font-size:12px;color:#485c50;white-space:nowrap}
+.clIssue strong{overflow-wrap:anywhere;min-width:0}
+.clIssue a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 8px;min-width:0;overflow-wrap:anywhere}
+.clIssue a+a{border-left:1px solid #c3d2c7;margin:0;font:12px system-ui}
+.clIssue a:hover,.clIssue a:focus-visible{background:#1f4a2c;color:white;border-radius:4px;text-decoration:none}
+.clIssue a:is(:hover,:focus-visible) time{color:inherit}
+@media(pointer:coarse){.clIssue a{min-height:38px}}
 .clTint{background:color-mix(in srgb,var(--mark) 13%,white);border-left:4px solid var(--mark)}
 .clEdit{display:grid;grid-template-columns:minmax(130px,1fr) minmax(120px,1fr) auto;gap:8px;align-items:center;padding:7px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .clEdit input[type=text]{min-width:0;width:100%;padding:7px;border:1px solid #bccfc0;border-radius:5px}
@@ -6658,18 +6664,32 @@ function clBlock(parent,label,count,fill,p,defer=false){
  if(el.open)reveal()
  return el
 }
-function clIssue(parent,item){
- const p=papers[item.id],row=document.createElement('div')
+function clIssue(parent,item,underDay=false){
+ const p=papers[item.id],row=document.createElement('span')
  row.className='clIssue'
  clPaint(p,row)
- const when=document.createElement('time'),title=document.createElement('strong')
- when.textContent=item.date
+ // Keep the normal reader, alternate scans, translations and contents links.
+ row.innerHTML=item.volume?volumeLink(item.volume):issueLink(item.key,'')
+ const versions=row.querySelector('.versions')
+ if(versions)versions.replaceWith(...versions.querySelectorAll('a'))
+ const main=row.querySelector('a'),title=document.createElement('strong')
  title.lang=titleLang(p)
  title.textContent=cl.names?clName(p):rowName(p,[{date:item.date,identifier:item.key}])
- title.title=[clFull(p),p.c,p.r].filter(Boolean).join(' · ')
- row.append(when,title)
- const label=index.numberedLabels[item.key]||'Read issue'
- row.insertAdjacentHTML('beforeend',item.volume?volumeLink(item.volume):issueLink(item.key,clEscape(label)))
+ main.replaceChildren(title)
+ const stamp=item.volume?bundleSpan(item.volume[0],item.volume[1]):item.date.replaceAll('-','.')
+ if(!underDay||p.freq!=='Daily'||item.volume){
+  const when=document.createElement('time')
+  when.textContent='('+stamp+')'
+  main.append(when)
+ }
+ const note=index.numberedLabels[item.key]
+ if(note)main.append(' · '+note)
+ if(versions)main.append('vers. 1')
+ if(main.classList.contains('translation')){
+  main.removeAttribute('aria-label')
+  main.append('EN')
+ }
+ main.title=[clFull(p),stamp,p.c,p.r,main.title].filter(Boolean).join(' · ')
  parent.append(row)
 }
 function clDatesTree(parent,items,level){
@@ -6684,7 +6704,7 @@ function clDatesTree(parent,items,level){
   const title=level===7?formatMonth.format(new Date(key+'-01')):new Date(key).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
   clBlock(parent,title,rows.length,body=>{
    if(level===7)clDatesTree(body,rows,10)
-   else for(const row of rows)clIssue(body,row)
+   else for(const row of rows)clIssue(body,row,true)
   },null,level===7?'month':false)
  }
 }
