@@ -6507,12 +6507,83 @@ function clEditor(list){
   editor.append(row)
  })
 }
-// Cache only selected issue identifiers, once per year even in geographic views.
+// A run file contains one long title or a small pack of short titles.
+const clRuns=new Map(),clRequests=new Map(),clQueue=[]
+let clActive=0
+function registerRuns(pack){
+ for(const [id,[years,codes,labels,translations]] of Object.entries(pack)){
+  Object.assign(index.codes,codes)
+  Object.assign(index.numberedLabels,labels)
+  Object.assign(index.translations,translations)
+  clRuns.set(+id,years)
+ }
+}
+function clPump(){
+ while(clActive<4&&clQueue.length){
+  const {file,resolve,reject}=clQueue.shift()
+  const script=document.createElement('script')
+  clActive++
+  script.src='runs/'+index.runFiles[file]
+  script.onload=()=>finish(true)
+  script.onerror=()=>finish(false)
+  function finish(ok){
+   script.remove()
+   clActive--
+   if(ok)resolve()
+   else{clRequests.delete(file);reject(Error('Missing publication file'))}
+   clPump()
+  }
+  document.head.append(script)
+ }
+}
+function clFetch(file){
+ if(!clRequests.has(file)){
+  clRequests.set(file,new Promise((resolve,reject)=>{
+   clQueue.push({file,resolve,reject})
+   clPump()
+  }))
+ }
+ return clRequests.get(file)
+}
+function clRunItems(id,y){
+ const rows=[],packed=clRuns.get(id)?.[y]||[]
+ // Each month occupies 32 slots. Slot zero is a year or month without a day.
+ let slot=0
+ for(let i=0;i<packed.length;i+=2){
+  slot+=packed[i]
+  const date=y+(slot?'-'+pad(slot>>5):'')+(slot%32?'-'+pad(slot%32):'')
+  const token=String(packed[i+1])
+  const key=token.startsWith(':')?token.slice(1):unpack(date,token)[1]
+  rows.push({id,date,key})
+ }
+ for(const volume of papers[id].volumes)if(volume[0].startsWith(y)){
+  rows.push({id,date:volume[0],key:volume[2],volume})
+ }
+ if(rows.length!==(index.coverage[id][y]||0))throw Error('Incomplete publication run')
+ return rows
+}
 const clYears=new Map()
-async function clYear(y){
- if(clYears.has(y))return clYears.get(y)
+async function clYear(y,ids){
+ if(!index.runIndex||loaded.has(chunkStart(y)))return clCalendarYear(y)
+ const files=new Set(ids.filter(id=>!clRuns.has(id)).map(id=>index.runIndex[id]).filter(n=>n!=null))
+ // A dense comparison is cheaper as a single calendar request.
+ if(files.size>32)return clCalendarYear(y)
+ try{
+  await Promise.all([...files].map(clFetch))
+  if(!clYears.has(y))clYears.set(y,new Map())
+  const records=clYears.get(y)
+  for(const id of ids)if(!records.has(id))records.set(id,clRunItems(id,y))
+  return records
+ }catch(error){
+  console.warn('Using calendar data instead',error)
+  return clCalendarYear(y)
+ }
+}
+const clCalendarCache=new Map()
+async function clCalendarYear(y){
+ if(clCalendarCache.has(y))return clCalendarCache.get(y)
  await ensureChunk(y)
- if(clYears.has(y))return clYears.get(y)
+ if(clCalendarCache.has(y))return clCalendarCache.get(y)
  const records=new Map()
  function add(id,date,key,volume){
   if(!cl.items.has(id))return
@@ -6535,7 +6606,7 @@ async function clYear(y){
    }
   }
  }
- clYears.set(y,records)
+ clCalendarCache.set(y,records)
  return records
 }
 function clBlock(parent,label,count,fill,p,defer=false){
@@ -6628,7 +6699,7 @@ function clChronology(parent,list,region){
  for(const [y,{count,ids}] of [...years].sort(([a],[b])=>a.localeCompare(b))){
   clBlock(parent,y,count,async body=>{
    body.textContent='Loading '+y+'…'
-   const data=await clYear(y)
+   const data=await clYear(y,ids)
    if(!body.isConnected)return
    const items=ids.flatMap(id=>data.get(id)||[]).sort((a,b)=>a.date.localeCompare(b.date))
    body.replaceChildren()
@@ -6653,7 +6724,7 @@ function clFlat(parent,p,region){
   next.textContent='Loading…'
   try{
    if(!page.length&&years.length){
-    const data=await clYear(years[0])
+    const data=await clYear(years[0],[p.id])
     page=[...(data.get(p.id)||[])].sort((a,b)=>a.date.localeCompare(b.date))
     years.shift()
    }
