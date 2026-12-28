@@ -7,7 +7,15 @@ This snapshot indexes 2,893,637 records across 1,963 publications. It includes E
 
 ### Browse offline
 
-Extract the complete download and open `index.html` in a browser. Keep the `data` directory next to it. Browsing uses local files. Opening scans and external resources requires an internet connection.
+Extract the complete download and open `index.html` in a browser. Keep `custom.html` and the `data` directory next to it. Browsing uses local files. Opening scans and external resources requires an internet connection.
+
+### Custom lists
+
+Open **Publications** and turn on **Custom List**. Check titles across searches, filters, and themes. Choose **Build Custom List Page** to browse the selected records by date, publication, country, continent, or city. In a geographic group, turn off **Group by date** for individual publication runs.
+
+Use **Order, names & colors** to change the order, rename titles, or highlight up to ten of them. Groups follow their first selected title. **Edit selection** returns to the directory with these settings intact. Use **Copy link** after making changes. Anyone with the link can see the custom names. Local file links work on that computer. To share with others, copy a link from a hosted copy.
+
+The list uses stable publication IDs and a single URL-safe binary parameter. Opening a year loads the same five-year file as the main index. Bundles are filed under their starting year. A publication associated with multiple cities appears in each city group.
 
 ### Work with the data
 

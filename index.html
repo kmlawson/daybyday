@@ -652,13 +652,70 @@ details:not([open])>summary button.sectionPin{height:24px}
 .entry .actions:has(.versions),.entry article>.boundLinks:has(.versions){max-width:none}
 .entry .actions .versions a[href],.boundLinks .versions a,.issues .versions a{font-size:12px;padding:5px 6px;white-space:nowrap;margin:0}
 @media(max-width:680px){.entry article:has(.versions){flex-wrap:wrap}.entry article:has(.versions)>.actions,.entry article:has(.versions)>.boundLinks{margin-left:auto}}
+#customToggle[aria-pressed=true],.clPrimary{background:var(--accent);color:white;border-color:var(--accent)}
+#customTools:not([hidden]),.clBar,.clHead,.clActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#customTools,#customPage .clBar{background:#e7eee8;border-block:1px solid #bccfc0;padding:10px;margin:8px 0}
+#customTools strong,.clHead h2{margin-right:auto}
+.clPick{display:flex;align-items:center;gap:7px}
+.clPick input,#customPage input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none;cursor:pointer}
+#themes .clPick button{flex:1;height:100%}
+#customPage{margin-bottom:60px}
+#customPage .clHead h2{margin-block:14px}
+#customPage details{margin:0;border:0}
+#customPage summary small{margin-right:auto;flex-shrink:0}
+#customPage details:not([open])>summary:after{content:'+'}
+#customPage summary:hover,#customPage details[open]>summary:not(.clTint){background:#e7eee8}
+#customPage summary{cursor:pointer;padding:10px 6px;color:var(--accent);font:bold 18px Georgia;border-top:1px solid #cbd7cd;overflow-wrap:anywhere}
+#customPage summary small{font:13px system-ui;color:#53695a}
+#customPage details details{padding-left:14px}
+#customPage details details summary{font:600 15px system-ui}
+#customPage details details details summary{font-size:14px}
+#customPage .clIssue{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px;border-top:1px solid #dce4dd;font:14px system-ui}
+.clIssue time{font-variant-numeric:tabular-nums;font-size:13px;color:#526859}
+.clIssue strong{margin-right:auto;overflow-wrap:anywhere}
+.clIssue a{padding:6px 9px;background:white;border:1px solid #cbdbcf;border-radius:5px}
+.clTint{background:color-mix(in srgb,var(--mark) 13%,white);border-left:4px solid var(--mark)}
+.clEdit{display:grid;grid-template-columns:minmax(130px,1fr) minmax(120px,1fr) auto;gap:8px;align-items:center;padding:7px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.clEdit input[type=text]{min-width:0;width:100%;padding:7px;border:1px solid #bccfc0;border-radius:5px}
+.clEdit input[type=color]{width:34px;height:32px;padding:1px;cursor:pointer}
+#clEditor{max-height:48vh;overflow:auto}
+#customPage button,.clHead a,#customPage select{min-height:34px;padding:5px 9px;border:1px solid #bccfc0;border-radius:5px}
+.clHead a{display:inline-flex;align-items:center}
+#customPage button:disabled{opacity:.4}
+#customPage label{display:inline-flex;gap:6px;align-items:center}
+#customPage .clBar,#clStats,.clHead{font-size:14px}
+#clStats{color:#526859;margin-bottom:12px}
+@media(max-width:650px){
+ .clEdit{grid-template-columns:minmax(0,1fr) auto;font-size:14px}
+ .clEdit .clActions{grid-row:1/3;grid-column:2;gap:4px}
+ #customPage details details{padding-left:6px}
+ .clHead h2{width:100%}
+ #customPage .clBar{gap:6px}
+ #dirRows .clPick{gap:2px}
+}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1840–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
+<section hidden id="customPage">
+<div class="clHead"><h2>Custom List</h2><a id="clRevise">Edit selection</a><button id="clCopy">Copy link</button></div>
+<div id="clStats" role="status"></div>
+<div id="clOptions">
+<details id="clManage"><summary>Order, names &amp; colors</summary>
+<p>Move publications up or down to set their order. Assign colors to up to ten titles. Names and colors are included in the link.</p>
+<div id="clEditor"></div></details>
+<div class="clBar">
+<label>Group by <select id="clGroup"><option>Date</option><option>Publication</option><option>Country</option><option>Continent</option><option>City</option></select></label>
+<label>Names <select id="clNames"><option>Full titles</option><option>Abbreviations</option><option>Custom names</option></select></label>
+<label id="clDatesLabel"><input type="checkbox" id="clDates">Group by date</label>
+<button id="clCollapse">Collapse all</button>
+</div></div>
+<div id="clResults"></div>
+</section>
 <section id="directory" hidden>
 <div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
-<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
+<label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button id="customToggle" aria-pressed="false">Custom List</button><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
+<div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
@@ -5940,7 +5997,13 @@ function drawThemes(list){
     meta.textContent=[p.c||p.r,p.years,totalLabel(p)].join(' · ')
     btn.append(meta)
     btn.onclick=()=>openPublication(p.id,p.start)
-    grid.append(btn)
+    if(clPicking){
+     const wrapper=document.createElement('div')
+     wrapper.className='clPick'
+     wrapper.innerHTML=clCheck(p.id)
+     wrapper.append(btn)
+     grid.append(wrapper)
+    }else grid.append(btn)
    }
    section.append(grid)
   }
@@ -6000,6 +6063,7 @@ function exportDirectory(rows){
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 function drawDirectory(){
+ clTools()
  $('dirCountry').hidden=!directoryCountry
  $('dirCountry').textContent=directoryCountry+' ×'
  $('dirFacets').replaceChildren()
@@ -6026,7 +6090,7 @@ function drawDirectory(){
  $('exportList').onclick=()=>exportDirectory(rows)
  $('dirCount').textContent=list.length.toLocaleString()+' titles'
  $('dirHead').innerHTML=dirFields.map((f,i)=>`<th aria-sort="${dirSort!==i?'none':dirOrder===1?'ascending':'descending'}"><button onclick="sortDirectory(${i})">${f}${i===dirSort?dirOrder===1?' ↑':' ↓':''}</button></th>`).join('')
- $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button></td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i===1?directoryFacetButton('language',x):i===2?directoryFrequencies(p).map(v=>directoryFacetButton('frequency',v)).join(' / '):era(x))+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
+ $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td>${clPicking?'<div class="clPick">'+clCheck(p.id):''}<button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button>${clPicking?'</div>':''}</td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i===1?directoryFacetButton('language',x):i===2?directoryFrequencies(p).map(v=>directoryFacetButton('frequency',v)).join(' / '):era(x))+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
  if(separate){
   let previous
   for(const [i,row] of [...$('dirRows').rows].entries()){
@@ -6197,6 +6261,7 @@ function viewHash(){
  }
  if(!directory.hidden){
   params.set('publications','1')
+  if(clPicking)params.set('custom',cl.items.size?clEncode():'1')
   if($('themeColor').checked)params.set('color','issues')
   if($('themeSort').value==='total')params.set('themes','total')
   if(directoryCountry)params.set('country',directoryCountry)
@@ -6254,6 +6319,8 @@ function readHash(hash){
  setThemeColor(params.get('color')==='issues')
  $('themeSort').value=params.get('themes')==='total'?'total':'title'
  if(params.get('publications')==='1'){
+  clPicking=params.has('custom')
+  if(clPicking)cl=clDecode(params.get('custom'))
   selected=valid(date)?date:undefined
   scope=['month','year'].includes(view)?view:'day'
   directoryCountry=params.get('country')||''
@@ -6280,6 +6347,384 @@ function readHash(hash){
  else if(valid(date+'-01'))choose(+date.slice(0,4),+date.slice(5))
  else choose()
 }
-window.addEventListener('hashchange',()=>readHash(location.hash.slice(1)))
-readHash(location.hash.slice(1))
+// The custom list uses stable catalog IDs. A version byte and flags precede
+// gap-coded IDs (or an ordered sequence), then sparse color/name overrides.
+const clPage=location.pathname.endsWith('/custom.html')
+const clIds=new Map(index.publicationIds.map((n,i)=>[n,i]))
+const clBlank=()=>({items:new Map(),group:0,names:0,dates:true})
+let cl=clBlank(),clPicking=false
+function clEncode(){
+ const out=[1],put=n=>{while(n>=128){out.push((n&127)|128);n>>>=7}out.push(n)}
+ const ids=[...cl.items.keys()].map(i=>index.publicationIds[i])
+ const ordered=ids.some((v,i)=>i&&ids[i-1]>v)
+ out.push(cl.group|(cl.names<<3)|(cl.dates?32:0)|(ordered?64:0))
+ put(ids.length)
+ ids.forEach((id,i)=>put(ordered?id:id-(ids[i-1]||0)))
+ let i=0,last=-1
+ for(const {color,name} of cl.items.values()){
+  if(color||name){
+   put(i-last);last=i
+   const bytes=new TextEncoder().encode(name||'')
+   put(bytes.length*2+(color?1:0))
+   if(color)out.push(...color.slice(1).match(/../g).map(v=>parseInt(v,16)))
+   out.push(...bytes)
+  }
+  i++
+ }
+ let raw=''
+ for(let j=0;j<out.length;j+=8192)raw+=String.fromCharCode(...out.slice(j,j+8192))
+ return btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function clDecode(code){
+ const data=clBlank()
+ if(!code||code.length>1000000||!/^[\w-]+$/.test(code))return data
+ try{
+  const s=atob(code.replaceAll('-','+').replaceAll('_','/'))
+  let pos=0
+  function byte(){if(pos>=s.length)throw Error();return s.charCodeAt(pos++)}
+  function get(){
+   let n=0
+   for(let i=0;i<=21;i+=7){const b=byte();n|=(b&127)<<i;if(b<128)return n}
+   throw Error()
+  }
+  if(byte()!==1)return data
+  const flags=byte(),count=get()
+  data.group=flags&7;data.names=(flags>>3)&3;data.dates=!!(flags&32)
+  if(count>10000||data.group>4||data.names>2)throw Error()
+  let id=0,k=-1,colors=0
+  const opts=[]
+  for(let i=0;i<count;i++){
+   id=(flags&64?0:id)+get()
+   const item={}
+   opts.push(item)
+   if(clIds.has(id))data.items.set(clIds.get(id),item)
+  }
+  while(pos<s.length){
+   const delta=get();k+=delta
+   if(!delta||k>=count)throw Error()
+   const n=get()
+   if(n>641)throw Error()
+   if(n&1){
+    const color='#'+[byte(),byte(),byte()].map(v=>v.toString(16).padStart(2,'0')).join('')
+    if(++colors<=10)opts[k].color=color
+   }
+   if(n>>1)opts[k].name=new TextDecoder().decode(Uint8Array.from({length:n>>1},byte))
+  }
+  return data
+ }catch{return clBlank()}
+}
+function clCheck(id){
+ return clPicking?'<input type="checkbox" data-pick="'+id+'" aria-label="Select '+clEscape(papers[id].names[0])+'" '+(cl.items.has(id)?'checked':'')+'>':''
+}
+function clTools(){
+ $('customToggle').setAttribute('aria-pressed',clPicking)
+ $('customTools').hidden=!clPicking
+ $('clCount').textContent=cl.items.size.toLocaleString()+' checked'
+ $('clClear').hidden=$('clBuild').hidden=!cl.items.size
+}
+$('customToggle').onclick=()=>{clPicking=!clPicking;drawDirectory()}
+directory.addEventListener('change',e=>{
+ const el=e.target
+ if(!el.matches('[data-pick]'))return
+ const id=+el.dataset.pick
+ if(el.checked)cl.items.set(id,cl.items.get(id)||{})
+ else cl.items.delete(id)
+ directory.querySelectorAll('[data-pick="'+id+'"]').forEach(b=>b.checked=el.checked)
+ clTools();syncHash()
+})
+$('clClear').onclick=()=>{
+ cl.items.clear()
+ directory.querySelectorAll('[data-pick]').forEach(b=>b.checked=false)
+ clTools();syncHash()
+}
+$('clBuild').onclick=()=>{location.href='custom.html?list='+clEncode()}
+function clEscape(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function clFull(p){return p.names[0]}
+function clWords(p){
+ const raw=p.reading||p.names.find(n=>/[A-Za-z]/.test(n))||clFull(p)
+ const words=raw.normalize('NFD').replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu)||[]
+ const keep=words.filter(w=>!/^(the|and|of|in|de|la|le|der|die|das|el|il|a|an)$/i.test(w))
+ return keep.length?keep:words.length?words:['P']
+}
+function clShortNames(list){
+ const used=new Set(),names=new Map()
+ for(const p of [...list].sort((a,b)=>b.importance-a.importance||b.total-a.total||a.id-b.id)){
+  const words=clWords(p)
+  const base=p.names[0]==='申報'?'SB':(words.length===1?Array.from(words[0]).slice(0,3).join(''):words.map(w=>Array.from(w)[0]).slice(0,7).join('')).toUpperCase()
+  let short=base,i=1
+  const alt=base+Array.from(words.at(-1)).slice(1,3).join('').toLowerCase()
+  if(used.has(short.toUpperCase()))short=alt
+  while(used.has(short.toUpperCase()))short=alt+(++i)
+  used.add(short.toUpperCase());names.set(p.id,short)
+ }
+ return names
+}
+let clShort
+function clName(p){
+ return cl.names===1?clShort.get(p.id):cl.names===2&&cl.items.get(p.id).name||clFull(p)
+}
+function clSave(){
+ const code=clEncode()
+ history.replaceState(null,'','?list='+code)
+ $('clRevise').href='index.html#?publications=1&world=1&custom='+code
+ $('clCopy').textContent='Copy link'
+}
+function clPaint(p,el){
+ const color=cl.items.get(p.id).color
+ if(color){el.classList.add('clTint');el.style.setProperty('--mark',color)}
+}
+function clEditor(list){
+ const n=list.filter(p=>cl.items.get(p.id).color).length
+ const editor=$('clEditor')
+ editor.replaceChildren()
+ list.forEach((p,i)=>{
+  const item=cl.items.get(p.id),row=document.createElement('div')
+  row.className='clEdit'
+  clPaint(p,row)
+  row.innerHTML='<span></span><input type="text" maxlength="80" placeholder="Custom name"><div class="clActions"><input type="color"><button type="button">'+(item.color?'×':'+')+'</button><button>↑</button><button>↓</button></div>'
+  const full=clFull(p)+' · '+(p.c||p.r)+' · '+clShort.get(p.id)
+  row.firstChild.textContent=full
+  const [name,color]=row.querySelectorAll('input'),[toggle,up,down]=row.querySelectorAll('button')
+  name.value=item.name||''
+  color.value=item.color||['#206043','#86518d','#126485','#b7432c','#b48630','#106967','#47782e','#854e36','#514c95','#9c345b'][n%10]
+  for(const [el,label] of [[name,'Rename'],[color,'Color'],[toggle,item.color?'Clear color':'Assign color'],[up,'Move up'],[down,'Move down']]){
+   el.title=label+' · '+full;el.setAttribute('aria-label',el.title)
+  }
+  toggle.disabled=color.disabled=!item.color&&n>=10
+  up.disabled=!i;down.disabled=i===list.length-1
+  name.oninput=()=>{item.name=name.value.trim();cl.names=2;$('clNames').selectedIndex=2;clSave()}
+  name.onchange=()=>clRender(false)
+  color.onchange=()=>{item.color=color.value;clRender()}
+  toggle.onclick=()=>{item.color=item.color?'':color.value;clRender()}
+  function moveBy(delta){
+   const entries=[...cl.items]
+   entries.splice(i+delta,0,entries.splice(i,1)[0])
+   cl.items=new Map(entries)
+   clRender()
+   editor.children[i+delta].scrollIntoView({block:'nearest'})
+  }
+  up.onclick=()=>moveBy(-1);down.onclick=()=>moveBy(1)
+  editor.append(row)
+ })
+}
+// Cache only selected issue identifiers, once per year even in geographic views.
+const clYears=new Map()
+async function clYear(y){
+ if(clYears.has(y))return clYears.get(y)
+ await ensureChunk(y)
+ if(clYears.has(y))return clYears.get(y)
+ const records=new Map()
+ function add(id,date,key,volume){
+  if(!cl.items.has(id))return
+  if(!records.has(id))records.set(id,[])
+  records.get(id).push({id,date,key,volume})
+ }
+ for(const [id,key] of index.years[y]||[])add(id,y,key)
+ for(const id of cl.items.keys())for(const v of papers[id].volumes)if(v[0].startsWith(y))add(id,v[0],v[2],v)
+ for(let m=1;m<=12;m++){
+  const month=y+'-'+pad(m)
+  for(const [id,key,stamp] of index.months[month]||[])if(stamp.startsWith(month))add(id,month,key)
+  for(let d=1;d<=31;d++){
+   const date=month+'-'+pad(d)
+   for(const packed of [index.days[date],index.worldDays[date]])if(packed){
+    for(const token of packed.split(' ')){
+     const sep=token.indexOf(':')
+     const id=sep<0?index.codes[token.split('~')[0]][0]:Number(token.slice(0,sep))
+     if(cl.items.has(id))add(id,date,unpack(date,token)[1])
+    }
+   }
+  }
+ }
+ clYears.set(y,records)
+ return records
+}
+function clBlock(parent,label,count,fill,p){
+ const key=JSON.stringify([parent.dataset.path||'',p?p.id:label])
+ const el=document.createElement('details'),head=document.createElement('summary')
+ el.dataset.path=key
+ head.textContent=label
+ const total=document.createElement('small')
+ total.textContent=' · '+count.toLocaleString()
+ head.append(total)
+ if(p){head.title=clFull(p)+' · '+p.c;clPaint(p,head)}
+ el.append(head)
+ let ready=false
+ el.ontoggle=async()=>{
+  if(!el.open||ready)return
+  ready=true
+  const body=document.createElement('div')
+  body.dataset.path=key
+  el.append(body)
+  try{await fill(body)}
+  catch(err){
+   console.error(err)
+   body.textContent='Unable to load issues. Close and reopen to retry.'
+   el.addEventListener('toggle',()=>{body.remove();ready=false},{once:true})
+  }
+ }
+ parent.append(el)
+ if(clRestore.has(key))el.open=true
+ return el
+}
+function clIssue(parent,item){
+ const p=papers[item.id],row=document.createElement('div')
+ row.className='clIssue'
+ clPaint(p,row)
+ const when=document.createElement('time'),title=document.createElement('strong')
+ when.textContent=item.date
+ title.lang=titleLang(p)
+ title.textContent=cl.names?clName(p):rowName(p,[{date:item.date,identifier:item.key}])
+ title.title=[clFull(p),p.c,p.r].filter(Boolean).join(' · ')
+ row.append(when,title)
+ const label=index.numberedLabels[item.key]||'Read issue'
+ row.insertAdjacentHTML('beforeend',item.volume?volumeLink(item.volume):issueLink(item.key,clEscape(label)))
+ parent.append(row)
+}
+function clDatesTree(parent,items,level){
+ const buckets=new Map()
+ for(const item of items){
+  if(item.date.length<level){clIssue(parent,item);continue}
+  const key=item.date.slice(0,level)
+  if(!buckets.has(key))buckets.set(key,[])
+  buckets.get(key).push(item)
+ }
+ for(const [key,rows] of buckets){
+  const title=level===7?formatMonth.format(new Date(key+'-01')):new Date(key).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+  clBlock(parent,title,rows.length,body=>{
+   if(level===7)clDatesTree(body,rows,10)
+   else for(const row of rows)clIssue(body,row)
+  })
+ }
+}
+function clChronology(parent,list,region){
+ const years=new Map()
+ for(const p of list)for(const [y,count] of Object.entries(index.coverage[p.id])){
+  if(cl.group===2&&region!==countryAt(p,y))continue
+  if(!years.has(y))years.set(y,{count:0,ids:[]})
+  const group=years.get(y)
+  group.count+=count;group.ids.push(p.id)
+ }
+ for(const [y,{count,ids}] of [...years].sort(([a],[b])=>a.localeCompare(b))){
+  clBlock(parent,y,count,async body=>{
+   body.textContent='Loading '+y+'…'
+   const data=await clYear(y)
+   const items=ids.flatMap(id=>data.get(id)||[]).sort((a,b)=>a.date.localeCompare(b.date))
+   body.replaceChildren()
+   clDatesTree(body,items,7)
+  })
+ }
+}
+function clFlat(parent,p,region){
+ // Stream long runs in bounded batches as the reader scrolls.
+ const years=Object.keys(index.coverage[p.id]).filter(y=>cl.group!==2||region===countryAt(p,y))
+ let page=[],busy=false
+ const next=document.createElement('button')
+ parent.append(next)
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting))more()
+ },{rootMargin:'400px'})
+ clObservers.push(observer)
+ async function more(){
+  if(busy||!parent.isConnected)return
+  busy=true
+  observer.unobserve(next)
+  next.textContent='Loading…'
+  try{
+   if(!page.length&&years.length){
+    const data=await clYear(years[0])
+    page=[...(data.get(p.id)||[])].sort((a,b)=>a.date.localeCompare(b.date))
+    years.shift()
+   }
+   const frag=document.createDocumentFragment()
+   for(const item of page.splice(0,150))clIssue(frag,item)
+   next.before(frag)
+   if(!page.length&&!years.length){next.remove();observer.disconnect()}
+   else{next.textContent='Show more issues';if(parent.isConnected)observer.observe(next)}
+  }catch{next.textContent='Retry loading issues'}
+  busy=false
+ }
+ next.onclick=more
+ more()
+}
+let clObservers=[],clRestore=new Set()
+function clRender(edit=true){
+ const list=[...cl.items.keys()].map(id=>papers[id])
+ clShort=clShortNames(list)
+ clSave()
+ if(edit)clEditor(list)
+ $('clGroup').selectedIndex=cl.group
+ $('clNames').selectedIndex=cl.names
+ $('clDates').checked=cl.dates
+ $('clDatesLabel').hidden=!cl.group
+ $('clStats').textContent=list.length.toLocaleString()+' publications · '+list.reduce((sum,p)=>sum+p.total,0).toLocaleString()+' records · Bundles appear under their starting year.'+(cl.group===4?' Titles with several cities appear in each.':'')
+ const results=$('clResults')
+ clObservers.forEach(o=>o.disconnect());clObservers=[]
+ const mode=cl.group+'-'+cl.dates
+ clRestore=new Set(mode===results.dataset.mode?[...results.querySelectorAll('details[open]')].map(el=>el.dataset.path):[])
+ results.dataset.mode=mode
+ results.replaceChildren()
+ if(!cl.group)return clChronology(results,list)
+ function byTitle(parent,group,region){
+  for(const p of group){
+   const n=cl.group===2?Object.entries(index.coverage[p.id]).reduce((sum,[y,v])=>sum+(countryAt(p,y)===region?v:0),0):p.total
+   clBlock(parent,clName(p),n,body=>cl.dates?clChronology(body,[p],region):clFlat(body,p,region),p)
+  }
+ }
+ if(cl.group===1)return byTitle(results,list)
+ const groups=new Map()
+ for(const p of list){
+  const keys=cl.group===2?countries(p):cl.group===3?[area(p).replace('&amp;','&')]:p.cities.length?[...new Set(p.cities)]:['Unspecified']
+  for(const key of keys){
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(p)
+  }
+ }
+ for(const [key,group] of groups){
+  clBlock(results,key,group.length,body=>cl.dates?clChronology(body,group,key):byTitle(body,group,key))
+ }
+}
+function clStart(){
+ chooser.hidden=mainView.hidden=directory.hidden=timeline.hidden=true
+ $('customPage').hidden=false
+ document.title='Custom List — Day by Day'
+ $('homeTitle').onclick=()=>location.href='index.html'
+ $('directoryOpen').onclick=()=>location.href=$('clRevise').href
+ $('mapOpen').onclick=()=>location.href='index.html#?timeline=1'
+ cl=clDecode(new URLSearchParams(location.search).get('list'))
+ if(!cl.items.size){
+  $('clStats').textContent='No publications found in this link. Choose titles on the Publications page to build a list.'
+  $('clOptions').hidden=$('clCopy').hidden=true
+  $('clRevise').href='index.html#?publications=1&custom=1'
+  return
+ }
+ $('clGroup').onchange=e=>{cl.group=e.target.selectedIndex;clRender(false)}
+ $('clNames').onchange=e=>{cl.names=e.target.selectedIndex;clRender(false)}
+ $('clDates').onchange=e=>{cl.dates=e.target.checked;clRender(false)}
+ $('clCollapse').onclick=()=>{clRestore.clear();for(const el of $('clResults').querySelectorAll('details[open]'))el.open=false}
+ $('clCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);$('clCopy').textContent='Copied'}
+  catch{prompt('Copy this link',location.href)}
+ }
+ clRender()
+}
+
+// Page routing uses the fragment. Only these query parameters belong to the site.
+if(location.protocol!=='about:'){
+ const clean=new URL(location.href)
+ const routeFields='q region city lang off freq sort layout p timeline mapq mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom'.split(' ')
+ const keep=clPage?['list']:routeFields
+ const [path,fragment]=clean.hash.slice(1).split('?')
+ const fields=new URLSearchParams(fragment)
+ for(const [key,value] of clean.searchParams){
+  if(!clPage&&keep.includes(key)&&!['global','continents'].includes(key)&&!fields.has(key))fields.set(key,value)
+ }
+ for(const key of [...clean.searchParams.keys()])if(!keep.includes(key)||fields.has(key))clean.searchParams.delete(key)
+ if(!clPage)clean.hash=path+(fields.size?'?'+fields:'')
+ if(clean.href!==location.href)history.replaceState(null,'',clean.href)
+}
+if(clPage)clStart()
+else{
+ window.addEventListener('hashchange',()=>readHash(location.hash.slice(1)))
+ readHash(location.hash.slice(1))
+}
 </script></html>
