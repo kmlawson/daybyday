@@ -6142,8 +6142,8 @@ function viewHash(){
   params.set('order',dirOrder*(dirSort+1))
  }
  if(sectionPins.length)params.set('sectionPins',sectionPins.join('.'))
- if(continentToggle.checked)params.set('continents','1')
- if(globalHeat)params.set('global','1')
+ if(continentToggle.checked||globalHeat||new URLSearchParams(location.search).has('continents'))params.set('continents',continentToggle.checked?'1':'0')
+ if(globalHeat||new URLSearchParams(location.search).get('global')==='1')params.set('global',globalHeat?'1':'0')
  if(!bundleToggle.checked)params.set('bundles','0')
  if(separate)params.set('separate','1')
  if(readingMode!=='native')params.set('reading',readingMode)
@@ -6179,8 +6179,8 @@ function readHash(hash){
  frequency=frequencies.includes(params.get('freq'))?params.get('freq'):''
  $('sortOrder').value=sortCodes[Number(params.get('sort'))]||sortCodes[0]
  byDay=params.get('layout')==='days'
- continentToggle.checked=params.get('continents')==='1'
- globalHeat=params.get('global')==='1'
+ globalHeat=(params.get('global')??new URLSearchParams(location.search).get('global'))==='1'
+ continentToggle.checked=(params.get('continents')??new URLSearchParams(location.search).get('continents')??(globalHeat?'1':'0'))==='1'
  bundleToggle.checked=params.get('bundles')!=='0'
  restoreSelection(params.get('p'))
  const nextMode=readingOptions.includes(params.get('reading'))?params.get('reading'):'native'
