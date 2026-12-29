@@ -229,7 +229,7 @@ main[hidden],#chooser[hidden]{display:none}
 header .links{width:auto;margin-left:auto;display:flex;align-items:center;gap:8px}
 header .links button{margin:0}
 @media(max-width:680px){header .links{flex-direction:column;gap:0}header .links button{font-size:12px;padding:4px 7px}header .subtitle{min-width:0}}
-#timeline{--unit:36px;--name:clamp(158px,24vw,330px)}
+#timeline{--unit:16px;--row:28px;--name:clamp(158px,24vw,330px)}
 #mapTools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 8px}
 #mapTools h2{margin-right:auto;font-size:24px}
 #mapTools input{min-width:0;width:160px}
@@ -246,7 +246,7 @@ header .links button{margin:0}
 #mapGrid{position:relative}
 #mapGrid.yearSelected::after{content:"";position:absolute;inset:0 auto 0 calc(var(--name) + var(--year-offset));width:var(--unit);background:rgba(22,31,28,.14);pointer-events:none;z-index:1}
 .mapAxis button{flex:0 0 var(--unit);height:36px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:center}
-.mapAxis button:nth-child(10n+2){background:#456a50}
+.mapAxis button.labelYear{background:#456a50}
 .mapAxis button:is(:hover,:focus-visible){background:#587562;outline:1px solid white;outline-offset:-2px}
 .mapAxis button[aria-pressed=true]{background:#dce3df;color:#193728;font-weight:700}
 .mapName,.mapAxis strong,.mapGroup b{box-sizing:border-box;position:sticky;left:0;width:var(--name);z-index:2;padding:0 8px}
@@ -260,6 +260,9 @@ header .links button{margin:0}
 .mapGroup label{display:inline-flex;align-items:center;gap:5px;font:500 13px system-ui;cursor:pointer}
 .mapGroup input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
 .mapGroup button{text-align:left}
+.mapRegion>.mapGroup:first-child{background:#cfe2d4;border-block:1px solid #aac6b0}
+.mapRegion>.mapCountry{position:static;padding:4px 0;font-size:15px;background:#eff4f0}
+.mapCountry b{padding-left:25px}
 .mapGroup button{font:inherit;background:none;border:none;padding:0;color:inherit}
 .mapRow:hover{background:#f0f5ef}
 .mapTrack{position:relative;flex:1;height:36px}
@@ -287,7 +290,29 @@ button.pin:is(:hover,:focus-visible,[aria-pressed=true]){background:#e0ece2;colo
 .heatKey span{margin-left:8px}
 #mapHint{gap:10px}
 .mapTrack button[data-tone="0"]{background:#bec6c0}
-.mapBatch .mapRow{height:40px;box-sizing:border-box}
+.mapRow{height:var(--row);box-sizing:border-box}
+#mapGrid .mapName{min-height:0;height:100%}
+#mapGrid .mapName button{padding-block:0;line-height:24px}
+#mapGrid .mapName button[data-year]{line-height:13.5px;max-height:27px}
+#mapGrid .mapTrack{height:100%}
+#mapZoomTools{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:white}
+#mapZoomTools :is(select,button){border:0;background:transparent;color:var(--accent);height:35px;padding:0 7px;font-size:14px}
+#mapZoomTools button{font:600 20px system-ui;width:35px}
+#mapZoomTools button:disabled{opacity:.35}
+#mapZoomTools button:enabled:hover{background:#e4ede6}
+#mapZoomTools select{border-inline:1px solid var(--line);border-radius:0}
+
+#mapGrid .mapTrack button{height:calc(100% - 2px);border-radius:2px}
+.mapAxis strong{flex:none}
+.mapAxis button{position:relative;min-width:0;overflow:visible;border-bottom:4px solid #87a38d}
+.mapAxis button:not(.labelYear){border-bottom-color:transparent}
+.mapAxis button::before{content:"";position:absolute;bottom:0;left:50%;height:5px;border-left:1px solid #a2bcaa}
+.mapAxis span{position:absolute;pointer-events:none;top:2px;left:50%;transform:translateX(-50%);background:#1f4933;color:white;padding:1px 3px;border-radius:3px}
+.mapAxis button:nth-child(2) span{left:0;transform:none}
+.mapAxis button:last-child span{left:auto;right:0;transform:none}
+.mapAxis button:is(:hover,:focus-visible,[aria-pressed=true]) span{z-index:1;color:#193728;background:#e4ede6}
+.mapAxis button:not(.labelYear,:hover,:focus-visible,[aria-pressed=true]) span{display:none}
+
 #mapGrid{overflow-anchor:none}
 .mapRow:hover .mapTrack button[data-tone="1"]{outline:1px solid #abc7b2;outline-offset:-1px}
 .entry[data-frequency="Weekly"]{--band:#edf3f5;--rail:#789ba9}
@@ -756,6 +781,38 @@ details:not([open])>summary button.sectionPin{height:24px}
  #clRange label{flex:1;min-width:130px;flex-wrap:wrap}
  #clRange input{width:100%}
 }
+.searchField{display:block;position:relative;min-width:0}
+.searchField input[type=search]{width:100%;padding-right:36px}
+.searchField input::-webkit-search-cancel-button{appearance:none;-webkit-appearance:none}
+.searchField input:placeholder-shown+button{display:none}
+.searchField .clearSearch{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;padding:0;background:transparent;font:22px/1 system-ui;color:var(--accent)}
+.clearSearch:hover{color:#111}
+#filters .searchField{padding:0;background:transparent}
+#filters .searchField input{height:100%;width:100%;font-size:inherit;min-width:0}
+.dirTools .searchField{width:min(100%,400px)}
+#mapTools .searchField{width:170px}
+#mapTools #mapFind{width:100%;min-width:0;padding-right:34px}
+#backTop{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;z-index:12;width:46px;height:46px;padding:0;border:0;border-radius:8px;background:var(--accent);color:white;box-shadow:0 2px 8px #102d2038}
+#backTop svg{vertical-align:middle}
+@media(max-width:680px){
+ #filters .searchField{grid-column:1/3;grid-row:1}
+ #mapTools .searchField{flex:1;min-width:118px}
+}
+@media(max-width:850px){
+ #dirWrap{max-height:none;min-height:0;overflow:visible}
+ #directory table,#directory thead,#directory tbody{display:block}
+ #directory tr{display:flex;flex-wrap:wrap;align-items:center;background:#fafbf9;gap:5px 10px;padding:10px 6px;border-bottom:1px solid var(--line)}
+ #directory tr>:first-child,#directory th{position:static;box-shadow:none}
+ #directory #dirHead{background:#e4ede6;gap:0;padding:4px}
+ #directory th button{font-size:12px;padding:7px 6px}
+ #directory td,#directory td:first-child{border:0;background:transparent;text-align:left;padding:0;font-size:13px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #directory td:first-child{width:100%;font-size:16px}
+ #dirRows .titleLink{white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left}
+ #dirRows .clPick{gap:8px}
+ #dirRows td:nth-child(5){margin-left:0}
+ #dirRows td:nth-child(6)::before{content:'–';margin-right:7px}
+ #dirRows td:nth-child(7):not(.includesBundles)::after{content:' issues'}
+}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1840–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
@@ -807,7 +864,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
 <label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button id="customToggle" aria-pressed="false">Custom List</button><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
-<div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clBrowse"></button><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
+<div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clSelectAll" title="Select all matching publications across pages">Select all</button><button id="clBrowse"></button><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
@@ -820,6 +877,11 @@ details:not([open])>summary button.sectionPin{height:24px}
 <div id="mapTools"><h2>Publication timeline</h2><button onclick="leaveTimeline()">‹ Back</button>
 <input type="search" placeholder="Find a title" aria-label="Find a publication" id="mapFind">
 <select id="mapYear" aria-label="Scroll to year"></select>
+<div id="mapZoomTools" role="group" aria-label="Timeline zoom">
+<button id="mapOut" aria-label="Zoom out" title="Zoom out">−</button>
+<select id="mapZoom" aria-label="Year label interval" title="Year label interval"></select>
+<button id="mapIn" aria-label="Zoom in" title="Zoom in">+</button>
+</div>
 <details id="mapMenu"><summary id="mapSummary">Hidden titles</summary><div id="mapOptions"></div></details></div>
 <div id="mapHint"><select id="heatMode" aria-label="Timeline shading"><option value="count">Issue count</option><option value="rate">Estimated coverage</option></select><span class="heatKey" id="mapKey"></span><span id="scaleNote"></span></div>
 <div id="mapScroll" tabindex="0" role="region" aria-label="Publication coverage by year"><div id="mapGrid"></div></div>
@@ -4886,6 +4948,38 @@ Russia|Kazan|Tatar
 1924-1949 Кызыл Татарстан
 `
 const $=id=>document.getElementById(id), papers=[]
+for(const input of document.querySelectorAll('input[type=search]')){
+ const field=document.createElement('span'),clear=document.createElement('button')
+ field.className='searchField'
+ clear.type='button'
+ clear.className='clearSearch'
+ clear.textContent='×'
+ clear.setAttribute('aria-label','Clear '+input.getAttribute('aria-label'))
+ input.before(field)
+ field.append(input,clear)
+ clear.onclick=()=>{
+  input.value=''
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  input.focus({preventScroll:true})
+ }
+}
+const backTop=document.createElement('button')
+backTop.id='backTop'
+backTop.hidden=true
+backTop.setAttribute('aria-label','Back to top')
+backTop.innerHTML='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>'
+document.body.append(backTop)
+window.addEventListener("hashchange",updateTop)
+function updateTop(){
+ backTop.hidden=window.scrollY<300&&['dirWrap','mapScroll'].every(id=>!$(id).offsetHeight||$(id).scrollTop<300)
+}
+window.addEventListener('scroll',updateTop,{passive:true})
+for(const id of ['dirWrap','mapScroll'])$(id).addEventListener('scroll',updateTop,{passive:true})
+backTop.onclick=()=>{
+ for(const id of ['dirWrap','mapScroll'])$(id).scrollTop=0
+ window.scrollTo(0,0)
+ updateTop()
+}
 let r,c,l
 for(const line of catalog.trim().split('\n')){
  if(line.includes('|')){[r,c,l]=line.split('|');continue}
@@ -5259,13 +5353,13 @@ for(const p of papers){
  p.start=start
 }
 const alphabetical=(a,b)=>a.alpha.localeCompare(b.alpha,'en')||a.c.localeCompare(b.c,'en')
-const readingOptions=['native','unicode']
+const readingOptions=['native','unicode','importance','countries']
 const eastLanguages=['Chinese','Japanese','Korean']
 let readingMode='native',separate=false
 const readingControls=[$('pickerReading'),$('directoryReading')]
 for(const panel of readingControls){
  panel.innerHTML=`<label><input type="checkbox"> Separate East Asian languages</label>
- <label>Title order <select><option value="native">Title Pronunciation</option><option value="unicode">Unicode Order</option></select></label>`
+ <label>Title order <select><option value="native">Title Pronunciation</option><option value="unicode">Unicode Order</option><option value="importance">Opinionated</option><option value="countries">Countries</option></select></label>`
  panel.onchange=()=>{
   separate=panel.querySelector('input').checked
   readingMode=panel.querySelector('select').value
@@ -5288,10 +5382,15 @@ function applyReading(){
   p.group=separate&&i>=0?i+1:0
   p.orderKey=mode==='unicode'?name.normalize('NFC'):p.alpha
  }
- $('choices').innerHTML=[...papers].sort((a,b)=>sectionFor(a)-sectionFor(b)||readingGroup(a,b)||orderedTitle(a,b)).map(p=>`<label><input type="checkbox" ${hidden.has(p.id)?'':'checked'} value="${p.id}"> <span lang="${titleLang(p)}">${tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0]}</span> · ${p.c||p.r}<small>${p.l} · ${p.years} · ${totalLabel(p)}</small></label>`).join('')
+ $('choices').innerHTML=[...papers].sort((a,b)=>sectionFor(a)-sectionFor(b)||readingGroup(a,b)||directoryOrder(a,b)).map(p=>`<label><input type="checkbox" ${hidden.has(p.id)?'':'checked'} value="${p.id}"> <span lang="${titleLang(p)}">${tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0]}</span> · ${p.c||p.r}<small>${p.l} · ${p.years} · ${totalLabel(p)}</small></label>`).join('')
  $('findPaper').oninput()
 }
 function readingGroup(a,b){return a.group-b.group}
+function directoryOrder(a,b){
+ if(!separate&&readingMode==='importance')return b.importance-a.importance||b.total-a.total||alphabetical(a,b)
+ if(!separate&&readingMode==='countries')return countries(a).join(', ').localeCompare(countries(b).join(', '),'en')||alphabetical(a,b)
+ return orderedTitle(a,b)
+}
 function orderedTitle(a,b){
  const x=a.orderKey,y=b.orderKey
  if(!separate&&readingMode==='unicode')return x<y?-1:x>y?1:alphabetical(a,b)
@@ -6033,6 +6132,37 @@ function restoreSelection(code){
  for(const el of $('choices').children)el.firstChild.checked=!hidden.has(+el.firstChild.value)
 }
 const timeline=$('timeline'),mapScroll=$('mapScroll'),mapYear=$('mapYear')
+const zoomSteps=[50,25,10,5,1],zoomWidths=[7,11,16,23,40]
+const zoomMenu=$('mapZoom')
+for(const step of zoomSteps)zoomMenu.add(new Option(step===1?'Every year':'Every '+step+' years',step))
+let mapUnit
+function setZoom(step){
+ const i=zoomSteps.indexOf(step)
+ zoomMenu.value=step
+ mapUnit=zoomWidths[i]
+ timeline.style.setProperty('--unit',mapUnit+'px')
+ $('mapOut').disabled=i===0
+ $('mapIn').disabled=i===zoomSteps.length-1
+}
+setZoom(10)
+zoomMenu.onchange=()=>{
+ const start=mapScroll.scrollLeft/mapUnit
+ const width=mapScroll.clientWidth-$('mapGrid').querySelector('.mapAxis strong').offsetWidth
+ const focus=highlightedYear-1840+.5
+ const offset=highlightedYear&&(focus-start)*mapUnit>=0&&(focus-start)*mapUnit<=width?(focus-start)*mapUnit:0
+ const anchor=start+offset/mapUnit
+ setZoom(+zoomMenu.value)
+ const grid=$('mapGrid')
+ for(const button of grid.querySelectorAll('[data-column]'))button.classList.toggle('labelYear',+button.dataset.column%+zoomMenu.value===0)
+ if(highlightedYear)grid.style.setProperty('--year-offset',(highlightedYear-1840)*mapUnit+'px')
+ mapScroll.scrollLeft=anchor*mapUnit-offset
+ syncHash()
+}
+for(const [id,delta] of [['mapIn',1],['mapOut',-1]])$(id).onclick=()=>{
+ zoomMenu.selectedIndex+=delta
+ zoomMenu.onchange()
+}
+const mapRowHeight=parseInt(getComputedStyle(timeline).getPropertyValue('--row'))
 const mapYears=Array.from({length:141},(_,i)=>1840+i)
 for(const y of mapYears)mapYear.add(new Option(y,y))
 let highlightedYear=null
@@ -6233,11 +6363,12 @@ function drawDirectory(){
  }
  const location=(p,links)=>[p.c===p.r?'':links?p.cities.map(city=>directoryFacetButton('city',city)).join(' / '):p.c,...countries(p).map(r=>links?countryButton(r,true):r)].filter(Boolean).join(', ')
  const list=directoryTitles()
+ $('clSelectAll').disabled=!list.length
  const fields=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],location(p,false),p.l,directoryFrequencies(p).join(' / '),+index.stats[p.id][2],+index.stats[p.id][3],p.total]
  const rows=list.map(p=>({p,cells:fields(p)}))
  rows.sort((a,b)=>{
   if(readingGroup(a.p,b.p))return readingGroup(a.p,b.p)
-  if(!dirSort)return dirOrder*orderedTitle(a.p,b.p)
+  if(!dirSort)return dirOrder*directoryOrder(a.p,b.p)
   const x=a.cells[dirSort],y=b.cells[dirSort]
   return dirOrder*(typeof x==='number'?x-y:x.localeCompare(y,'en'))||orderedTitle(a.p,b.p)
  })
@@ -6245,7 +6376,7 @@ function drawDirectory(){
  $('exportList').onclick=()=>exportDirectory(rows)
  $('dirCount').textContent=list.length.toLocaleString()+' titles'
  $('dirHead').innerHTML=dirFields.map((f,i)=>`<th aria-sort="${dirSort!==i?'none':dirOrder===1?'ascending':'descending'}"><button onclick="sortDirectory(${i})">${f}${i===dirSort?dirOrder===1?' ↑':' ↓':''}</button></th>`).join('')
- $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td>${clPicking?'<div class="clPick">'+clCheck(p.id):''}<button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button>${clPicking?'</div>':''}</td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i===1?directoryFacetButton('language',x):i===2?directoryFrequencies(p).map(v=>directoryFacetButton('frequency',v)).join(' / '):era(x))+'</td>').join('')}<td>${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
+ $('dirRows').innerHTML=rows.slice(dirPage*pageSize,(dirPage+1)*pageSize).map(({p,cells})=>`<tr><td>${clPicking?'<div class="clPick">'+clCheck(p.id):''}<button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${cells[4]}-01-01')">${cells[0]}</button>${clPicking?'</div>':''}</td>${cells.slice(1,6).map((x,i)=>'<td>'+(i===0?location(p,true):i===1?directoryFacetButton('language',x):i===2?directoryFrequencies(p).map(v=>directoryFacetButton('frequency',v)).join(' / '):era(x))+'</td>').join('')}<td class="${p.bundle||p.volumes.length?'includesBundles':''}">${p.bundle||p.volumes.length?totalLabel(p):p.total.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="7">No matching titles.</td></tr>'
  if(separate){
   let previous
   for(const [i,row] of [...$('dirRows').rows].entries()){
@@ -6286,7 +6417,7 @@ function showTimeline(term=''){
  mainView.hidden=chooser.hidden=$('mapOpen').hidden=true
  timeline.hidden=false
  $('mapGrid').classList.toggle('yearSelected',!!highlightedYear)
- if(highlightedYear)$('mapGrid').style.setProperty('--year-offset',(highlightedYear-1840)*36+'px')
+ if(highlightedYear)$('mapGrid').style.setProperty('--year-offset',(highlightedYear-1840)*mapUnit+'px')
  $('mapFind').value=term
  drawTimeline()
  mapYear.value=highlightedYear||selected?.slice(0,4)||1840
@@ -6295,8 +6426,8 @@ function showTimeline(term=''){
  fillRows()
  syncHash()
 }
-mapYear.onchange=()=>mapScroll.scrollLeft=(mapYear.value-1840)*36
-mapScroll.onscroll=()=>{scheduleRows();mapYear.value=1840+Math.round(mapScroll.scrollLeft/36)}
+mapYear.onchange=()=>mapScroll.scrollLeft=(mapYear.value-1840)*mapUnit
+mapScroll.onscroll=()=>{scheduleRows();mapYear.value=1840+Math.round(mapScroll.scrollLeft/mapUnit)}
 $('mapFind').oninput=()=>{drawTimeline();syncHash();mapScroll.scrollTop=0}
 document.addEventListener('click',e=>{if(!$('mapMenu').contains(e.target))$('mapMenu').open=false})
 function mapSelect(id,hide){
@@ -6342,14 +6473,34 @@ function drawTimeline(){
  const term=normalize($('mapFind').value)
  const name=p=>[tokyoTimes(p)?'Japan Times / Nippon Times':p.names[0],p.c].filter(Boolean).join(' · ')
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
- let html='<div class="mapAxis"><strong>Publication</strong>'+mapYears.map(y=>`<button data-column="${y}" aria-pressed="${highlightedYear===y}" aria-label="Highlight ${y}">${y}</button>`).join('')+'</div>'
+ let html='<div class="mapAxis"><strong>Publication</strong>'+mapYears.map(y=>`<button class="${y%+zoomMenu.value===0?'labelYear':''}" data-column="${y}" aria-pressed="${highlightedYear===y}" title="${y}" aria-label="Highlight ${y}"><span>${y}</span></button>`).join('')+'</div>'
  const controls=[['continents','Continent Sections',mapContinents],['countries','Country Sections',mapCountries]].map(([kind,label,on])=>
   '<label><input type="checkbox" data-group="'+kind+'" onchange="regroupTimeline(this)" '+(on?'checked':'')+'>'+label+'</label>').join('')
  const groups=timelineGroups(term)
  if(!groups.length)html+='<div class="mapGroup"><b>No matching publications'+controls+'</b></div>'
+ const nested=mapContinents&&mapCountries
+ function groupHeader(key,label,count,child=false){
+  const closed=folded.has(key)
+  return `<div class="mapGroup${child?' mapCountry':''}"><b><button aria-expanded="${!closed}" data-section="${escape(key)}" onclick="toggleGroup(this.dataset.section)">${closed?'＋ ':'− '}${label} (${count})</button>${child?'':controls}</b></div>`
+ }
+ const totals=new Map()
+ if(nested)for(const [,,group] of groups){
+  const region=area(group[0])
+  totals.set(region,(totals.get(region)||0)+group.length)
+ }
+ let parent=''
  for(const [key,heading,group] of groups){
+  if(nested){
+   const region=area(group[0])
+   if(region!==parent){
+    if(parent)html+='</div>'
+    parent=region
+    html+='<div class="mapRegion">'+groupHeader(region,region,totals.get(region))
+   }
+   if(folded.has(region))continue
+  }
   group.sort((a,b)=>pinOrder(a)-pinOrder(b)||a.years.localeCompare(b.years)||name(a).localeCompare(name(b)))
-  html+='<div class="mapGroup"><b><button aria-expanded="'+!folded.has(key)+'" data-section="'+escape(String(key))+'" onclick="toggleGroup(this.dataset.section)">'+(folded.has(key)?'＋ ':'− ')+heading+' ('+group.length+')</button>'+controls+'</b></div>'
+  html+=groupHeader(key,nested?heading.slice(parent.length+3):heading,group.length,nested)
   if(folded.has(key))continue
   function rows(items){
    let html=''
@@ -6359,7 +6510,7 @@ function drawTimeline(){
    for(const [year,n] of Object.entries(counts)){
     const tone=mapTone(p,n)
     const tip=label+' · '+year+' · '+n+' dated'+(relative&&tone?' / ~'+expectedIssues[p.freq]+' expected':'')
-    html+='<button data-tone="'+tone+'" class="'+(!counts[year-1]?'start ':'')+(!counts[+year+1]?'end':'')+'" title="'+tip+'" aria-label="'+tip+'" style="left:'+((year-1840)*36)+'px" data-year="'+year+'" data-id="'+p.id+'"></button>'
+    html+='<button data-tone="'+tone+'" class="'+(!counts[year-1]?'start ':'')+(!counts[+year+1]?'end':'')+'" title="'+tip+'" aria-label="'+tip+'" style="left:calc('+(year-1840)+' * var(--unit))" data-year="'+year+'" data-id="'+p.id+'"></button>'
    }
    html+='</div></div>'
    }
@@ -6368,10 +6519,11 @@ function drawTimeline(){
   if(!lazy)html+=rows(group)
   else for(let i=0;i<group.length;i+=10){
    const part=group.slice(i,i+10)
-   html+='<div class="mapBatch" data-rows="'+part.length+'" style="height:'+part.length*40+'px"></div>'
+   html+='<div class="mapBatch" data-rows="'+part.length+'" style="height:'+part.length*mapRowHeight+'px"></div>'
    batches.push({html:()=>rows(part)})
   }
  }
+ if(parent)html+='</div>'
  $('mapGrid').innerHTML=html
  $('mapGrid').querySelectorAll('.mapBatch').forEach((node,i)=>batches[i].node=node)
  fillRows()
@@ -6392,7 +6544,7 @@ $('mapGrid').onclick=e=>{
   syncHash()
   e.target.setAttribute('aria-pressed',highlightedYear!==null)
   grid.classList.toggle('yearSelected',highlightedYear!==null)
-  grid.style.setProperty('--year-offset',(+column-1840)*36+'px')
+  grid.style.setProperty('--year-offset',(+column-1840)*mapUnit+'px')
   return
  }
  if(year)openPublication(+id,year+'-01-01')
@@ -6408,6 +6560,7 @@ function viewHash(){
  if(!timeline.hidden){
   params.set('timeline','1')
   if($('mapFind').value)params.set('mapq',$('mapFind').value)
+  if(zoomMenu.value!=='10')params.set('zoom',zoomMenu.value)
   if(mapContinents)params.set('mapContinents','1')
   if(mapCountries)params.set('mapCountries','1')
   if(folded.size)params.set('fold',[...folded].join(','))
@@ -6492,6 +6645,7 @@ function readHash(hash){
  }else if(params.get('timeline')==='1'){
   selected=valid(date)?date:undefined
   scope=['month','year'].includes(view)?view:'day'
+  setZoom(zoomSteps.includes(+params.get('zoom'))?+params.get('zoom'):10)
   heatMode.value=params.get('heat')==='rate'?'rate':'count'
   folded.clear()
   mapContinents=params.get('mapContinents')==='1'
@@ -6632,6 +6786,12 @@ directory.addEventListener('change',e=>{
  directory.querySelectorAll('[data-pick="'+id+'"]').forEach(b=>b.checked=el.checked)
  clTools();syncHash()
 })
+$('clSelectAll').onclick=()=>{
+ for(const p of directoryTitles())if(!cl.items.has(p.id))cl.items.set(p.id,{})
+ directory.querySelectorAll('[data-pick]').forEach(box=>box.checked=cl.items.has(+box.dataset.pick))
+ clTools()
+ syncHash()
+}
 $('clClear').onclick=()=>{
  cl.items.clear()
  if(clOnly){clOnly=false;clRefreshDirectory();return}
@@ -7621,7 +7781,7 @@ function clStart(){
 // Page routing uses the fragment. Only these query parameters belong to the site.
 if(location.protocol!=='about:'){
  const clean=new URL(location.href)
- const routeFields='q region city lang off freq sort layout p timeline mapq mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
+ const routeFields='q region city lang off freq sort layout p timeline mapq zoom mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
  const keep=clPage?['list']:routeFields
  const [path,fragment]=clean.hash.slice(1).split('?')
  const fields=new URLSearchParams(fragment)
