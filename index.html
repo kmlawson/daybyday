@@ -293,7 +293,8 @@ button.pin:is(:hover,:focus-visible,[aria-pressed=true]){background:#e0ece2;colo
 .mapRow{height:var(--row);box-sizing:border-box}
 #mapGrid .mapName{min-height:0;height:100%}
 #mapGrid .mapName button{padding-block:0;line-height:24px}
-#mapGrid .mapName button[data-year]{line-height:13.5px;max-height:27px}
+#mapGrid .mapName button[data-year]{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapTitleTip{position:fixed;z-index:20;pointer-events:none;max-width:min(440px,calc(100vw - 16px));box-sizing:border-box;background:#193e2a;color:white;padding:7px 10px;border-radius:5px;box-shadow:0 3px 10px #16382122;font:14px/1.4 system-ui;overflow-wrap:anywhere}
 #mapGrid .mapTrack{height:100%}
 #mapZoomTools{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:white}
 #mapZoomTools :is(select,button){border:0;background:transparent;color:var(--accent);height:35px;padding:0 7px;font-size:14px}
@@ -385,7 +386,6 @@ button.pin:is(:hover,:focus-visible,[aria-pressed=true]){background:#e0ece2;colo
  #dateHeading{font-size:18px}
 }
 #chooser .heatKey{margin:0 auto 14px}
-.mapName button[data-year]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:15px;max-height:38px;overflow-wrap:anywhere}
 @media(max-width:680px){
  .mapName{gap:1px}
  .mapName button[data-year]{padding-inline:1px}
@@ -6463,7 +6463,31 @@ function scheduleRows(){
  if(!rowFrame)rowFrame=requestAnimationFrame(()=>{rowFrame=0;fillRows()})
 }
 window.addEventListener('resize',scheduleRows)
+// Delegate to the grid because timeline rows are recycled on mobile.
+const mapTitleTip=document.createElement('div')
+mapTitleTip.id='mapTitleTip'
+mapTitleTip.hidden=true
+mapTitleTip.setAttribute('aria-hidden','true')
+document.body.append(mapTitleTip)
+function hideMapTitle(){mapTitleTip.hidden=true}
+function showMapTitle(event){
+ const button=event.target.closest('.mapName button[data-year]')
+ if(!button||event.pointerType==='touch'||button.scrollWidth<=button.clientWidth)return
+ const rect=button.getBoundingClientRect()
+ mapTitleTip.textContent=button.textContent
+ mapTitleTip.lang=button.lang
+ mapTitleTip.hidden=false
+ const {width,height}=mapTitleTip.getBoundingClientRect()
+ mapTitleTip.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px'
+ mapTitleTip.style.top=Math.max(8,rect.bottom+height+14<=innerHeight?rect.bottom+6:rect.top-height-6)+'px'
+}
+for(const event of ['pointerover','focusin'])mapScroll.addEventListener(event,showMapTitle)
+for(const event of ['pointerout','focusout','click','scroll'])mapScroll.addEventListener(event,hideMapTitle)
+window.addEventListener('scroll',hideMapTitle)
+window.addEventListener('resize',hideMapTitle)
+window.addEventListener('keydown',e=>{if(e.key==='Escape')hideMapTitle()})
 function drawTimeline(){
+ hideMapTitle()
  const relative=heatMode.value==='rate'
  $('mapKey').title=relative?'Under 10%, 10–24%, 25–49%, 50–79%, 80% or more':'1–4, 5–12, 13–52, 53–250, 251 or more records'
  $('mapKey').innerHTML=(relative?'Under 10%':'1–4')+' '+swatches()+' '+(relative?'80%+':'251+')
@@ -6506,7 +6530,7 @@ function drawTimeline(){
    let html=''
    for(const p of items){
    const counts=index.coverage[p.id],label=escape(name(p)),first=Object.keys(counts)[0]
-   html+='<div class="mapRow"><div class="mapName"><button aria-label="Hide '+label+'" onclick="mapSelect('+p.id+',true)">×</button>'+pinButton(p)+'<button lang="'+titleLang(p)+'" title="'+label+'" data-id="'+p.id+'" data-year="'+first+'">'+label+'</button></div><div class="mapTrack" style="--ink:'+['#327356','#397582','#a16c37'][sectionFor(p)]+'">'
+   html+='<div class="mapRow"><div class="mapName"><button aria-label="Hide '+label+'" onclick="mapSelect('+p.id+',true)">×</button>'+pinButton(p)+'<button lang="'+titleLang(p)+'" data-id="'+p.id+'" data-year="'+first+'">'+label+'</button></div><div class="mapTrack" style="--ink:'+['#327356','#397582','#a16c37'][sectionFor(p)]+'">'
    for(const [year,n] of Object.entries(counts)){
     const tone=mapTone(p,n)
     const tip=label+' · '+year+' · '+n+' dated'+(relative&&tone?' / ~'+expectedIssues[p.freq]+' expected':'')
