@@ -713,10 +713,8 @@ details:not([open])>summary button.sectionPin{height:24px}
  #dirRows .clPick{gap:2px}
 }
 #clMoreBar{text-align:center;padding:20px 0;border-top:1px solid var(--line);font:14px system-ui}
-#clFilters,#clFreq,#clRange,#clDock .clActions,.clStepper,.clTitlePair{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#clFilters,#clRange,#clDock .clActions,.clStepper,.clTitlePair{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #clFilters,#clRange{margin-top:12px;font-size:14px}
-#clFreq{gap:12px}
-#clFreq input{margin:0}
 #clFilters button{margin-left:auto}
 #customPage input[type=date]{padding:5px 6px;background:white;min-height:34px}
 .clTitlePair{gap:0;max-width:100%;flex-wrap:nowrap}
@@ -772,7 +770,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <details id="clManage"><summary>Order, names &amp; colors</summary>
 <p>Move publications up or down to set their order. Assign colors to up to ten titles. Names and colors are included in the link.</p>
 <div id="clEditor"></div></details>
-<div id="clFilters"><div id="clFreq"></div><button id="clShow">Show all titles</button></div>
+<div id="clFilters"><button id="clShow">Show all titles</button></div>
 <form id="clRange" class="clActions">
 <label>From <input type="date" min="1840-01-01" max="1980-12-31" id="clFrom"></label>
 <label>To <input type="date" min="1840-01-01" max="1980-12-31" id="clTo"></label>
@@ -6450,7 +6448,7 @@ function readHash(hash){
 // gap-coded IDs (or an ordered sequence), then sparse color/name overrides.
 const clPage=location.pathname.endsWith('/custom.html')
 const clIds=new Map(index.publicationIds.map((n,i)=>[n,i]))
-const clBlank=()=>({items:new Map(),group:0,names:0,dates:true,calendar:false,mask:0,fold:0,single:"",from:"",to:""})
+const clBlank=()=>({items:new Map(),group:0,names:0,dates:true,calendar:false,fold:0,single:"",from:"",to:""})
 let cl=clBlank(),clPicking=false,clOnly=false
 function clEncode(){
  const out=[1],put=n=>{while(n>=128){out.push((n&127)|128);n>>>=7}out.push(n)}
@@ -6472,8 +6470,8 @@ function clEncode(){
  }
  // A zero gap introduces optional settings after the sparse name/color records.
  const off=[...cl.items.values()].flatMap((item,i)=>item.off?[i]:[])
- if(cl.calendar||cl.mask||cl.fold||cl.from||cl.to||off.length){
-  put(0);put((cl.calendar?1:0)|(cl.fold<<1)|(cl.mask<<4))
+ if(cl.calendar||cl.fold||cl.from||cl.to||off.length){
+  put(0);put((cl.calendar?1:0)|(cl.fold<<1))
   for(const v of [cl.from,cl.to])put(v?1+(Date.parse(v)-Date.UTC(1840,0,1))/day:0)
   put(cl.fold===3?Number(cl.single):0)
   for(const n of off)put(n)
@@ -6510,8 +6508,8 @@ function clDecode(code){
    const delta=get();k+=delta
    if(!delta){
     const settings=get()
-    data.calendar=!!(settings&1);data.fold=(settings>>1)&7;data.mask=settings>>4
-    if(data.fold>4||data.mask>15)throw Error()
+    data.calendar=!!(settings&1);data.fold=(settings>>1)&7
+    if(data.fold>4||settings>255)throw Error()
     for(const key of ['from','to']){
      const n=get()
      if(n){
@@ -6753,12 +6751,7 @@ async function clCalendarYear(y){
  return records
 }
 // Range filtering keeps the original accuracy of year-only and monthly records.
-const clFreqs=['Daily','Weekly','Monthly','Other']
-function clFreqIndex(p){
- const category=clFreqs.indexOf(p.freq)
- return category<0?3:category
-}
-const clVisible=p=>!cl.items.get(p.id).off&&!(cl.mask&(1<<clFreqIndex(p)))
+const clVisible=p=>!cl.items.get(p.id).off
 function clInRange(item){
  const first=item.date,last=item.volume?.[1]||first
  return (!cl.from||last>=cl.from.slice(0,last.length))&&(!cl.to||first<=cl.to.slice(0,first.length))
@@ -6788,7 +6781,7 @@ const clBatchSize=15000
 let clLimit=0,clFirstYear=0,clLastYear=0,clWindowKey='',clPartial=null,clTotalMatching=0
 let clYearCounts=new Map()
 function clWindow(all){
- const key=JSON.stringify([cl.from,cl.to,cl.mask,all.filter(clVisible).map(p=>p.id).sort((a,b)=>a-b)])
+ const key=JSON.stringify([cl.from,cl.to,all.filter(clVisible).map(p=>p.id).sort((a,b)=>a-b)])
  if(key===clWindowKey)return
  clWindowKey=key
  clLimit=0;clPartial=null;clYearCounts=new Map();clTotalMatching=0
@@ -7187,9 +7180,7 @@ function clWire(){
    }
   }
  }
- $('clFreq').innerHTML=clFreqs.map((name,i)=>'<label><input type="checkbox" value="'+i+'">'+name+'</label>').join('')
- $('clFreq').onchange=e=>{cl.mask^=1<<Number(e.target.value);clRender(false)}
- $('clShow').onclick=()=>{for(const opt of cl.items.values())delete opt.off;cl.mask=0;clRender(false)}
+ $('clShow').onclick=()=>{for(const opt of cl.items.values())delete opt.off;clRender(false)}
  $('clView').onchange=e=>{
   cl.calendar=!!e.target.selectedIndex
   if(cl.calendar){cl.group=0;cl.dates=true}
@@ -7473,7 +7464,7 @@ function clRender(edit=true,afterYear=0){
  $('clDockFold').textContent=cl.fold===4?'Unfold All':'Collapse All'
  $('clNames').parentElement.hidden=cl.calendar
  $('clGroup').parentElement.hidden=cl.calendar
- for(const b of $('clFreq').querySelectorAll('input'))b.checked=!(cl.mask&(1<<Number(b.value)))
+ $('clFilters').hidden=all.every(clVisible)
  $('clGroup').selectedIndex=cl.group
  $('clNames').selectedIndex=cl.names
  $('clDates').checked=cl.dates
@@ -7488,7 +7479,7 @@ function clRender(edit=true,afterYear=0){
   return
  }
  clObservers.forEach(o=>o.disconnect());clObservers=[]
- const mode=[cl.group,cl.dates,cl.fold,cl.calendar,cl.from,cl.to,cl.mask].join('-')
+ const mode=[cl.group,cl.dates,cl.fold,cl.calendar,cl.from,cl.to].join('-')
  if(mode!==results.dataset.mode){
   clRestore.clear()
  }else for(const el of results.querySelectorAll('details')){

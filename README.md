@@ -21,7 +21,7 @@ Keep both data directories on the server. Upload new files before replacing the 
 
 Open **Publications** and turn on **Custom List**. Check titles across searches, filters, and themes. Choose **Build Custom List Page** to browse the selected records by date, publication, country, continent, or city. In a geographic group, turn off **Group by date** for individual publication runs.
 
-Calendar view places abbreviated links on their weekdays and month-only records above each grid. Use the eye buttons and frequency filters to hide publications without removing them. The year map and date navigation cover the filtered chronology. The date range, view, visibility settings and folding mode are saved in the link.
+Calendar view places abbreviated links on their weekdays and month-only records above each grid. Use the eye buttons to hide publications without removing them. The year map and date navigation cover the filtered chronology. The date range, view, visibility settings and folding mode are saved in the link.
 
 The initial view and each **Load More** batch contain up to 15,000 records. A batch ends at a year boundary when possible, or within a very busy year at a date boundary. Jumping ahead loads the required batches.
 
