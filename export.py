@@ -23,6 +23,7 @@ with (out / 'publications.csv').open('w', encoding='utf-8-sig', newline='') as f
             monthly_bundles.add(i)
         section = 3 if i >= db['worldStart'] and i != db['lion'] else 2 if lang in ('Chinese','Japanese','Korean') else 1
         freq, _, first, last, _ = db['stats'][i]
+        freq = {'Bimonthly': 'Every two months', 'Semimonthly': 'Twice monthly'}.get(freq, freq)
         w.writerow([pid,title,'; '.join(names),city,region,lang,section,freq,first,last,sum(db['coverage'][i].values())])
 
 def link(key):

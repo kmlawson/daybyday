@@ -49,7 +49,7 @@
 23,Manchuria Daily News (Fortnightly),Manchuria (Fortnightly),Dalian,China,English,1,Fortnightly,1936,1939,79
 24,Manchuria Daily News Monthly Supplement,,Dalian,China,English,1,Monthly,1922,1941,42
 25,Millard's Review,Millard's Review of the Far East,Shanghai,China,English,1,Weekly,1917,1921,418
-26,New China Review,,Shanghai,China,English,1,Bimonthly,1919,1922,28
+26,New China Review,,Shanghai,China,English,1,Every two months,1919,1922,28
 27,North China Daily News,,Shanghai,China,English,1,Daily,1927,1941,1290
 28,North China Herald,,Shanghai,China,English,1,Weekly,1850,1941,3793
 1971,Peking Magazine,Peking: News and Views of China,Beijing / Beiping,China,English,1,Monthly,1931,1931,6
@@ -74,7 +74,7 @@
 32,Voice of New China,,Nanjing,China,English,1,Fortnightly,1938,1943,101
 33,Weekly Review of the Far East,,Shanghai,China,English,1,Weekly,1921,1923,214
 1060,Acht Uhr Abendblatt,,Shanghai,China,German,1,Daily,1939,1941,3
-1061,Gelbe Post,,Shanghai,China,German,1,Semimonthly,1939,1939,1
+1061,Gelbe Post,,Shanghai,China,German,1,Twice monthly,1939,1939,1
 1062,Mitteilungen der Vereinigung der Emigranten-Ärzte in Shanghai,,Shanghai,China,German,1,Monthly,1940,1940,8
 1063,Shanghai Echo,,Shanghai,China,German,1,Daily,1947,1947,11
 1064,Shanghai Jewish Chronicle,,Shanghai,China,German,1,Daily,1939,1945,36
@@ -84,7 +84,7 @@
 36,ビアトリス,,Various,Japan,Japanese,2,Monthly,1916,1917,7
 1274,三千里,삼천리; Samch'ŏlli; Samcheolli,Seoul,Korea,Korean,2,Monthly,1929,1942,89
 37,三千里文學,,Various,Korea,Korean,2,Other,1938,1938,1
-38,三民半月刊,,Beijing / Beiping,China,Chinese,2,Semimonthly,1928,1932,69
+38,三民半月刊,,Beijing / Beiping,China,Chinese,2,Twice monthly,1928,1932,69
 39,上海婦女,Shanghai Women,Shanghai,China,Chinese,2,Monthly,1938,1940,39
 40,上海小報,,Shanghai,China,Chinese,2,Daily,1940,1941,156
 41,上海市政府公報,,Shanghai,China,Chinese,2,Other,1929,1948,203
@@ -117,7 +117,7 @@
 63,人民画报,人民畫報; Renmin Huabao,Beijing / Beiping,China,Chinese,2,Monthly,1973,1973,2
 1287,人民稅務,Renmin Shuiwu,Beijing,China,Chinese,2,Other,1956,1958,69
 64,以良都女,,Various,Japan,Japanese,2,Monthly,1887,1891,82
-65,佛學半月刊,,Various,China,Chinese,2,Semimonthly,1938,1942,79
+65,佛學半月刊,,Various,China,Chinese,2,Twice monthly,1938,1942,79
 66,佛學月刊,,Various,China,Chinese,2,Monthly,1940,1943,30
 67,佛教日報,,Various,China,Chinese,2,Daily,1935,1937,369
 68,保育,,Various,Korea,Korean,2,Other,1946,1946,2
@@ -282,7 +282,7 @@
 219,新民報,,Nanjing,China,Chinese,2,Daily,1931,1950,3070
 220,新民報,,Shandong,China,Chinese,2,Daily,1940,1944,1106
 221,新民報,,Tianjin,China,Chinese,2,Daily,1940,1944,1166
-222,新民报半月刊,新民報半月刊,Beijing / Beiping,China,Chinese,2,Semimonthly,1939,1943,99
+222,新民报半月刊,新民報半月刊,Beijing / Beiping,China,Chinese,2,Twice monthly,1939,1943,99
 223,新申報,New Shenbao,Shanghai,China,Chinese,2,Daily,1916,1945,6356
 224,新真婦人,,Various,Japan,Japanese,2,Monthly,1913,1921,49
 225,新秦日報,Xin Qin Ribao,Xi'an,China,Chinese,2,Daily,1921,1945,2983
@@ -317,7 +317,7 @@
 253,東北日報,,Shanhaiguan,China,Chinese,2,Daily,1945,1954,2489
 254,東南日報,,Shanghai,China,Chinese,2,Daily,1946,1949,709
 255,東方夜報,,Chengdu,China,Chinese,2,Daily,1946,1947,315
-256,東方雜誌,Eastern Miscellany,Shanghai,China,Chinese,2,Semimonthly,1904,1948,806
+256,東方雜誌,Eastern Miscellany,Shanghai,China,Chinese,2,Twice monthly,1904,1948,806
 257,極樂世界,,Shanghai,China,Chinese,2,Other,1927,1928,80
 258,正報,,Hangzhou,China,Chinese,2,Daily,1936,1949,2201
 259,正言報,,Shanghai,China,Chinese,2,Daily,1940,1948,1554
@@ -370,7 +370,7 @@
 302,社會日報,,Beijing / Beiping,China,Chinese,2,Daily,1922,1926,1440
 303,神州日報,,Shanghai,China,Chinese,2,Daily,1907,1946,6455
 304,禮拜六,,Shanghai,China,Chinese,2,Weekly,1928,1932,200
-305,禹貢,,Beijing / Beiping,China,Chinese,2,Semimonthly,1934,1937,49
+305,禹貢,,Beijing / Beiping,China,Chinese,2,Twice monthly,1934,1937,49
 1295,科學通報,Kexue Tongbao,Beijing,China,Chinese,2,Other,1961,1961,11
 306,種蒔く人,,Various,Japan,Japanese,2,Monthly,1921,1923,23
 307,立報,Libao,Shanghai / Hong Kong,China,Chinese,2,Daily,1935,1949,2158
@@ -409,7 +409,7 @@
 338,進め,,Various,Japan,Japanese,2,Monthly,1923,1929,73
 339,進步日報,,Tianjin,China,Chinese,2,Daily,1949,1952,1388
 340,遊戲報,Youxibao,Shanghai,China,Chinese,2,Daily,1897,1904,515
-341,遠東畫報,,Shanghai,China,Chinese,2,Semimonthly,1940,1941,36
+341,遠東畫報,,Shanghai,China,Chinese,2,Twice monthly,1940,1941,36
 342,遠東飯店日刊,,Shanghai,China,Chinese,2,Daily,1926,1926,359
 343,金剛鑽,,Shanghai,China,Chinese,2,Daily,1923,1937,2800
 344,長壽,,Shanghai,China,Chinese,2,Weekly,1932,1935,122
@@ -760,7 +760,7 @@
 557,Diário de Lisboa,,Lisbon,Portugal,Portuguese,3,Daily,1921,1980,20052
 558,Dollar weekly bulletin,,Kentucky,United States,English,3,Weekly,1862,1864,94
 559,Dothan Eagle,,Dothan,United States,English,3,Daily,1908,1915,1453
-1302,Down Beat,,Chicago,United States,English,3,Semimonthly,1937,1961,585
+1302,Down Beat,,Chicago,United States,English,3,Twice monthly,1937,1961,585
 560,Dramatic Mirror,,New York,United States,English,3,Weekly,1879,1922,2241
 561,East Liverpool Evening News Review,,East Liverpool,United States,English,3,Daily,1894,1904,2875
 562,East Liverpool Review,,East Liverpool,United States,English,3,Daily,1919,1969,12327
@@ -985,7 +985,7 @@
 1634,Folha do Povo,,,Brazil,Portuguese,3,Other,1920,1920,1
 1635,Folha do Povo (Brazil),,,Brazil,Portuguese,3,Other,1908,1909,1
 1323,Food and Health Education,,,United States,English,3,Monthly,1927,1927,9
-1128,Forbes,,New York,United States,English,3,Semimonthly,1917,1961,1072
+1128,Forbes,,New York,United States,English,3,Twice monthly,1917,1961,1072
 1129,Foreign Agriculture,,"Washington, DC",United States,English,3,Monthly,1937,1962,296
 1076,Foreign Policy Associations,,New York,United States,English,3,Fortnightly,1925,1931,135
 1077,Foreign Policy Reports,,New York,United States,English,3,Fortnightly,1931,1951,484
@@ -1136,7 +1136,7 @@
 670,Kentucky Irish American,,Kentucky,United States,English,3,Weekly,1898,1921,1119
 671,Kingston Daily Freeman,,Kingston,United States,English,3,Daily,1872,1977,17304
 672,Kingston Sunday Freeman,,,United States,English,3,Weekly,1972,1977,283
-1082,Kirkus Reviews (Virginia Kirkus Service),,New York,United States,English,3,Semimonthly,1933,1961,679
+1082,Kirkus Reviews (Virginia Kirkus Service),,New York,United States,English,3,Twice monthly,1933,1961,679
 1221,Kommunistische Volkszeitung,,,Germany,German,3,Weekly,1973,1980,344
 1143,Kvennablaðið (Kuennabladid),,Reykjavík,Iceland,Icelandic,3,Other,1914,1919,66
 1674,L'Agitatore,,,Argentina,Italian,3,Other,1905,1907,1
@@ -1255,7 +1255,7 @@
 1761,"La Rebelión (Uruguay, RBL2)",,,Uruguay,Spanish,3,Other,1929,1932,1
 696,La Región,,Guadalajara,Spain,Spanish,3,Other,1901,1912,1139
 1762,La Revolución Social,,,Argentina,Spanish,3,Other,1896,1897,1
-1307,La Revue de Paris,,Paris,France,French,3,Semimonthly,1894,1961,969
+1307,La Revue de Paris,,Paris,France,French,3,Twice monthly,1894,1961,969
 1763,La Riscossa,,,Argentina,Italian,3,Other,1894,1894,1
 1764,La Rivolta,,,Argentina,Italian,3,Other,1902,1902,1
 1765,La Rivolta (Brazil),,,Brazil,Italian,3,Other,1903,1903,1
@@ -1772,7 +1772,7 @@
 955,The Jerusalem Post,,Jerusalem,Israel,English,3,Daily,1950,1961,3538
 1911,The Jewish Chronicle,,London,United Kingdom,English,3,Weekly,1841,1961,6024
 956,The Kentucky Kernel,,Kentucky,United States,English,3,Other,1915,1970,3242
-1208,The Ladies’ Home Journal,,Philadelphia,United States,English,3,Semimonthly,1884,1933,571
+1208,The Ladies’ Home Journal,,Philadelphia,United States,English,3,Twice monthly,1884,1933,571
 1314,The Lancet,,London,United Kingdom,English,3,Weekly,1840,1961,5567
 957,The Lebanon advertiser,,Lebanon,United States,English,3,Other,1857,1865,111
 958,The Lehigh register,,,United States,English,3,Weekly,1849,1872,686
@@ -1901,7 +1901,7 @@
 1028,Union press-courier,,,United States,English,3,Weekly,1939,1955,746
 1932,União dos Operários,,,Brazil,Portuguese,3,Other,1905,1905,1
 1933,Unión Sindical,,,Uruguay,Spanish,3,Other,1923,1931,1
-1318,Unser Heer,,,Germany,German,3,Semimonthly,1942,1944,61
+1318,Unser Heer,,,Germany,German,3,Twice monthly,1942,1944,61
 1029,Utrechtsch provinciaal en stedelijk dagblad,,,United States,English,3,Daily,1857,1865,333
 1030,Utrechtsche provinciale en stads-courant,,,Netherlands,Dutch,3,Daily,1840,1862,4162
 1190,Variety,,New York,United States,English,3,Weekly,1905,1961,2928
