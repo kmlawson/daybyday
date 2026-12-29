@@ -229,7 +229,7 @@ main[hidden],#chooser[hidden]{display:none}
 header .links{width:auto;margin-left:auto;display:flex;align-items:center;gap:8px}
 header .links button{margin:0}
 @media(max-width:680px){header .links{flex-direction:column;gap:0}header .links button{font-size:12px;padding:4px 7px}header .subtitle{min-width:0}}
-#timeline{--unit:16px;--row:28px;--name:clamp(158px,24vw,330px)}
+#timeline{--unit:16px;--row:32px;--name:clamp(158px,24vw,330px)}
 #mapTools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0 8px}
 #mapTools h2{margin-right:auto;font-size:24px}
 #mapTools input{min-width:0;width:160px}
@@ -293,7 +293,7 @@ button.pin:is(:hover,:focus-visible,[aria-pressed=true]){background:#e0ece2;colo
 .mapRow{height:var(--row);box-sizing:border-box}
 #mapGrid .mapName{min-height:0;height:100%}
 #mapGrid .mapName button{padding-block:0;line-height:24px}
-#mapGrid .mapName button[data-year]{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapGrid .mapName button[data-year]{display:block;padding-block:3px;height:30px;box-sizing:border-box;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mapTitleTip{position:fixed;z-index:20;pointer-events:none;max-width:min(440px,calc(100vw - 16px));box-sizing:border-box;background:#193e2a;color:white;padding:7px 10px;border-radius:5px;box-shadow:0 3px 10px #16382122;font:14px/1.4 system-ui;overflow-wrap:anywhere}
 #mapGrid .mapTrack{height:100%}
 #mapZoomTools{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:white}
