@@ -56,7 +56,8 @@ def emit(i, date, key, kind='issue', end='', note=''):
         note = 'Estimated half '+str(db['halfLabels'][key])
         date = date[:7]
     if key in db['combinedEnd']:
-        end = f"{year}-{db['combinedEnd'][key]:02}"
+        last = db['combinedEnd'][key]
+        end = f"{int(year)+(last<int(date[5:7]))}-{last:02}"
     translated_date, translation = translations.get(key, ('',''))
     if key.startswith('txlink-'):
         assert translation

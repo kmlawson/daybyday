@@ -3,7 +3,7 @@
 
 [Download the complete index and data](https://github.com/kmlawson/daybyday/archive/refs/heads/main.zip) · [Download the publication list](https://raw.githubusercontent.com/kmlawson/daybyday/main/csv/publications.csv) · [Browse CSV files by year](csv/)
 
-This snapshot indexes 2,952,782 records across 2,034 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
+This snapshot indexes 2,953,737 records across 2,046 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
 
 ### Browse offline
 
@@ -70,3 +70,7 @@ with gzip.open("csv/1895-1899.csv.gz", "rt", encoding="utf-8-sig", newline="") a
 ```
 
 Run `python3 export.py` with Python 3.10 or newer to regenerate the CSV files from the included site. The exporter checks file hashes and publication counts by year. It makes no network requests.
+
+## Expanding the date range
+
+Retain the original URLs and available years of publications excluded by the date limits in [the deferred sources list](docs/out-of-range.md). Recheck these sources whenever the range changes.
