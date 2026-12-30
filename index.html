@@ -905,7 +905,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <button type="button" id="mobileBundles" aria-pressed="true">Bundles</button>
 <button type="button" id="mobileContinents" aria-pressed="false">Continent View</button>
 </div>
-<div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles" checked> Include bundles</label><label class="bundleToggle"><input type="checkbox" id="continents"> Continent View</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option><option>Country</option><option>Opinionated</option></select></label></div>
+<div class="results"><p id="status" role="status"></p><label class="bundleToggle"><input type="checkbox" id="includeBundles" checked> Include bundles</label><label class="bundleToggle"><input type="checkbox" id="continents"> Continent View</label><label>Sort by <select id="sortOrder" aria-label="Sort by"><option>Total Issues</option><option>Publication Title</option><option>City</option><option>Country</option><option selected>Opinionated</option></select></label></div>
 <div id="grouping" hidden><button onclick="setLayout(false)">By publication</button><button onclick="setLayout(true)">By day</button></div>
 <div id="shenCalendar"></div><div id="loadMessage" role="status" hidden></div><div id="byDate" hidden></div><div id="byTitle">
 <details open><summary>English &amp; other European languages <b id="ec"></b></summary><div id="en"></div></details>
@@ -6778,7 +6778,7 @@ const sortCodes=['Total Issues','Publication Title','City','Opinionated','Countr
 function viewHash(){
  if(!$('publicationPage').hidden)return $('pubName').dataset.route
  const params=new URLSearchParams()
- for(const [k,v] of Object.entries({q:$('query').value,region:regionMenu.value,city:$('city').value,lang:language,off:[...excludedLanguages].join(','),freq:frequency,sort:sortCodes.indexOf($('sortOrder').value)||'',layout:byDay?'days':'',p:encodeSelection()})){
+ for(const [k,v] of Object.entries({q:$('query').value,region:regionMenu.value,city:$('city').value,lang:language,off:[...excludedLanguages].join(','),freq:frequency,sort:$('sortOrder').value==='Opinionated'?'':String(sortCodes.indexOf($('sortOrder').value)),layout:byDay?'days':'',p:encodeSelection()})){
   if(v)params.set(k,v)
  }
  if(!timeline.hidden){
@@ -6839,7 +6839,7 @@ function readHash(hash){
  excludedLanguages.clear()
  if(!language)for(const l of (params.get('off')||'').split(','))if(langs.includes(l)||additional.includes(l))excludedLanguages.add(l)
  frequency=frequencies.includes(params.get('freq'))?params.get('freq'):''
- $('sortOrder').value=sortCodes[Number(params.get('sort'))]||sortCodes[0]
+ $('sortOrder').value=sortCodes[params.get('sort')||'3']||'Opinionated'
  byDay=params.get('layout')==='days'
  globalHeat=(params.get('global')??new URLSearchParams(location.search).get('global'))==='1'
  continentToggle.checked=(params.get('continents')??new URLSearchParams(location.search).get('continents')??(globalHeat?'1':'0'))==='1'
