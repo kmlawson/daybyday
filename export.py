@@ -96,3 +96,10 @@ with ExitStack() as stack:
 assert counts == db['coverage']
 assert sum(sum(c.values()) for c in counts) == db['count']
 print(len(ids),db['count'])
+
+with (out / 'undated.csv').open('w', encoding='utf-8-sig', newline='') as f:
+    w = csv.writer(f)
+    w.writerow(['publication_id', 'issue_label', 'archive_key', 'url'])
+    for pid, links in db.get('undatedIssues', {}).items():
+        for label, key in links:
+            w.writerow([pid, label, key, 'https://archive.org/details/' + key])

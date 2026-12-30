@@ -7,7 +7,7 @@
 4,China Pictorial,,Beijing / Beiping,China,English,1,Monthly,1957,1964,2
 5,China Truth,,Guangzhou,China,English,1,Weekly,1929,1931,49
 6,China Weekly Review,Weekly Review of the Far East,Shanghai,China,English,1,Weekly,1923,1950,2002
-7,Chinese Literature,,Beijing / Beiping,China,English,1,Monthly,1959,1980,200
+7,Chinese Literature,,Beijing / Beiping,China,English,1,Monthly,1951,1980,226
 8,Chinese-English Intelligence,華北漢英報,North China,China,English,1,Daily,1947,1948,240
 9,Contemporary Japan,A Review of Far Eastern Affairs,Tokyo,Japan,English,1,Monthly,1932,1953,114
 1354,FBIS Daily Report: Asia & Pacific,,"Washington, D.C.",United States,English,1,Daily,1979,1980,2
@@ -48,7 +48,7 @@
 1972,Korea Week,,"Washington, D.C.",United States,English,1,Twice monthly,1968,1977,210
 20,London and China Telegraph,,London,United Kingdom,English,1,Weekly,1860,1877,635
 21,Manchuria (Monthly),,Dalian,China,English,1,Monthly,1940,1941,12
-22,Manchuria Daily News,,Dalian,China,English,1,Daily,1912,1940,375
+22,Manchuria Daily News,,Dalian,China,English,1,Daily,1912,1940,376
 23,Manchuria Daily News (Fortnightly),Manchuria (Fortnightly),Dalian,China,English,1,Fortnightly,1936,1939,79
 24,Manchuria Daily News Monthly Supplement,,Dalian,China,English,1,Monthly,1922,1941,42
 25,Millard's Review,Millard's Review of the Far East,Shanghai,China,English,1,Weekly,1917,1921,418
@@ -59,6 +59,7 @@
 1971,Peking Magazine,Peking: News and Views of China,Beijing / Beiping,China,English,1,Monthly,1931,1931,6
 29,Peking Review,,Beijing / Beiping,China,English,1,Weekly,1958,1978,1076
 2048,People's China,,Beijing / Beiping,China,English,1,Twice monthly,1950,1957,104
+2051,Present-Day Japan,,Osaka,Japan,English,1,Annual,1927,1931,5
 1217,Shanghai Evening Post and Mercury,,New York,United States,English,1,Weekly,1943,1946,4
 1218,Social Shanghai,,Shanghai,China,English,1,Monthly,1906,1912,12
 1976,Survey of People's Republic of China Press,Survey of China Mainland Press,Hong Kong,China,English,1,Weekly,1970,1976,347
@@ -217,6 +218,8 @@
 148,婦女新聞,,Various,Japan,Japanese,2,Weekly,1941,1942,33
 149,婦女新都會,Woman World,Various,China,Chinese,2,Daily,1939,1943,347
 150,婦女日報,Women's Daily,Tianjin,China,Chinese,2,Daily,1924,1924,259
+2052,婦女雜誌,妇女杂志; Funü Zazhi,Beijing / Beiping,China,Chinese,2,Monthly,1940,1945,53
+2053,婦女雜誌,妇女杂志; Funü Zazhi; The Ladies’ Journal,Shanghai,China,Chinese,2,Monthly,1915,1931,204
 151,婦選,,Various,Japan,Japanese,2,Monthly,1925,1940,66
 152,字林滬報,,Shanghai,China,Chinese,2,Daily,1882,1899,4522
 1289,學術月刊,Xueshu Yuekan,Shanghai,China,Chinese,2,Other,1957,1959,36
@@ -248,7 +251,7 @@
 178,廓清,,Various,Japan,Japanese,2,Monthly,1911,1922,124
 179,廣州共和報,,Guangzhou,China,Chinese,2,Other,1919,1937,46
 180,廣州民國日報,,Guangzhou,China,Chinese,2,Daily,1923,1936,3979
-181,廣播週報,,Various,China,Chinese,2,Weekly,1934,1946,95
+181,廣播週報,,Various,China,Chinese,2,Weekly,1934,1946,96
 182,建設日報,,Chengdu,China,Chinese,2,Daily,1946,1949,763
 183,影戲生活,Movie Daily News; 影劇生活,Shanghai,China,Chinese,2,Daily,1932,1933,180
 184,循環日報,循环日报; Universal Circulating Herald,Hong Kong,China,Chinese,2,Daily,1874,1886,1776
@@ -288,7 +291,7 @@
 1292,新建設,Xin Jianshe,Beijing,China,Chinese,2,Other,1949,1960,142
 216,新新新聞,New New News,Chengdu,China,Chinese,2,Daily,1930,1950,6354
 217,新春秋,,Various,China,Chinese,2,Other,1928,1937,337
-218,新民叢報,,Yokohama,Japan,Chinese,2,Other,1902,1906,54
+218,新民叢報,,Yokohama,Japan,Chinese,2,Other,1902,1906,61
 219,新民報,,Nanjing,China,Chinese,2,Daily,1931,1950,3070
 220,新民報,,Shandong,China,Chinese,2,Daily,1940,1944,1106
 221,新民報,,Tianjin,China,Chinese,2,Daily,1940,1944,1166
@@ -302,12 +305,13 @@
 229,新蜀報,New Shubao,Chongqing,China,Chinese,2,Daily,1926,1950,6279
 230,新蜀夜報,,Chongqing,China,Chinese,2,Daily,1938,1947,607
 231,新青年,La Jeunesse,Beijing / Shanghai,China,Chinese,2,Monthly,1915,1926,62
-232,旅行雜誌,,Shanghai,China,Chinese,2,Monthly,1928,1953,294
+232,旅行雜誌,,Shanghai,China,Chinese,2,Monthly,1927,1953,308
 233,日本婦人,,Various,Japan,Japanese,2,Monthly,1942,1945,24
+2054,日本婦人,일본부인,Seoul,Korea,Korean,2,Other,1944,1945,6
 234,星期,The Sunday,Shanghai,China,Chinese,2,Weekly,1922,1923,48
 235,映畵旬報,,Various,Korea,Korean,2,Other,1947,1948,2
 236,映畵時代,,Various,Korea,Korean,2,Other,1931,1949,20
-237,映畵演劇,,Various,Korea,Korean,2,Other,1939,1939,1
+237,映畵演劇,,Various,Korea,Korean,2,Other,1939,1940,2
 238,時事公報,,Ningbo,China,Chinese,2,Daily,1936,1945,1172
 239,時事新報,Shishi Xinbao; China Times,Shanghai,China,Chinese,2,Daily,1911,1947,9880
 240,時事新報,Shishi Xinbao; China Times,Chongqing,China,Chinese,2,Daily,1938,1948,3721
@@ -329,6 +333,7 @@
 255,東方夜報,,Chengdu,China,Chinese,2,Daily,1946,1947,315
 256,東方雜誌,Eastern Miscellany,Shanghai,China,Chinese,2,Twice monthly,1904,1948,806
 257,極樂世界,,Shanghai,China,Chinese,2,Other,1927,1928,80
+2055,歐亞畫報,欧亚画报; Ouya Huabao,Shanghai,China,Chinese,2,Twice monthly,1942,1942,13
 258,正報,,Hangzhou,China,Chinese,2,Daily,1936,1949,2201
 259,正言報,,Shanghai,China,Chinese,2,Daily,1940,1948,1554
 260,武漢日報,,Wuhan,China,Chinese,2,Daily,1928,1948,5456
@@ -338,7 +343,7 @@
 263,民報,Minbao,Tokyo,Japan,Chinese,2,Other,1905,1910,27
 264,民報,Minbao,Taipei,Taiwan,Chinese,2,Daily,1945,1947,495
 265,民岩報,,Anqing,China,Chinese,2,Other,1921,1936,93
-266,民心,,Various,Korea,Korean,2,Other,1946,1946,1
+266,民心,,Various,Korea,Korean,2,Other,1945,1946,2
 267,民意報晚刊,,Chengdu,China,Chinese,2,Daily,1946,1947,489
 1294,民族研究,Minzu Yanjiu,Beijing,China,Chinese,2,Other,1958,1958,4
 268,永安月刊,,Shanghai,China,Chinese,2,Monthly,1939,1949,86
@@ -419,7 +424,7 @@
 338,進め,,Various,Japan,Japanese,2,Monthly,1923,1929,73
 339,進步日報,,Tianjin,China,Chinese,2,Daily,1949,1952,1388
 340,遊戲報,Youxibao,Shanghai,China,Chinese,2,Daily,1897,1904,515
-341,遠東畫報,,Shanghai,China,Chinese,2,Twice monthly,1940,1941,36
+341,遠東畫報,,Shanghai,China,Chinese,2,Twice monthly,1940,1941,38
 342,遠東飯店日刊,,Shanghai,China,Chinese,2,Daily,1926,1926,359
 343,金剛鑽,,Shanghai,China,Chinese,2,Daily,1923,1937,2800
 344,長壽,,Shanghai,China,Chinese,2,Weekly,1932,1935,122
@@ -450,20 +455,25 @@
 367,국제평론,,Pyongyang,Korea,Korean,2,Monthly,1948,1949,5
 368,근간도서,,Pyongyang,Korea,Korean,2,Monthly,1955,1955,3
 369,근로자,,Pyongyang,Korea,Korean,2,Monthly,1946,1964,221
+2056,당 간부들에게 주는 참고 자료,,Pyongyang,Korea,Korean,2,Monthly,1959,1960,22
 370,대중과학,,Pyongyang,Korea,Korean,2,Monthly,1948,1958,10
 371,동아일보,東亞日報; Tong-A Ilbo,Seoul,Korea,Korean,2,Daily,1920,1950,10256
 372,등대,,Pyongyang,Korea,Korean,2,Monthly,1962,1964,27
 373,력사 제문제,,Pyongyang,Korea,Korean,2,Monthly,1948,1950,17
 374,력사과학,,Pyongyang,Korea,Korean,2,Monthly,1957,1964,48
+2057,력사과학 론문집,,Pyongyang,Korea,Korean,2,Monthly,1970,1970,1
+2058,력사논문집,,Pyongyang,Korea,Korean,2,Monthly,1957,1961,2
 375,로동,,Pyongyang,Korea,Korean,2,Monthly,1958,1959,18
 376,로동자,,Pyongyang,Korea,Korean,2,Monthly,1954,1962,105
 377,말과 글,,Pyongyang,Korea,Korean,2,Monthly,1958,1962,29
 378,문학연구,,Pyongyang,Korea,Korean,2,Other,1963,1965,8
 379,문화,,Pyongyang,Korea,Korean,2,Monthly,1949,1950,3
+2059,민속학 연구 총서,,Pyongyang,Korea,Korean,2,Monthly,1959,1960,2
 380,번역월간,,Pyongyang,Korea,Korean,2,Monthly,1958,1960,34
 381,상업,,Pyongyang,Korea,Korean,2,Monthly,1958,1964,81
 382,새세대,,Pyongyang,Korea,Korean,2,Monthly,1955,1964,114
 383,새조선,,Pyongyang,Korea,Korean,2,Monthly,1948,1949,5
+2060,선전원들에게 주는 담화 자료,,Pyongyang,Korea,Korean,2,Monthly,1962,1964,7
 384,선전원수책,,Pyongyang,Korea,Korean,2,Monthly,1947,1948,4
 385,선전자,,Pyongyang,Korea,Korean,2,Monthly,1949,1949,1
 386,소년단,,Pyongyang,Korea,Korean,2,Monthly,1953,1964,117
@@ -472,6 +482,7 @@
 389,신간도서,,Pyongyang,Korea,Korean,2,Monthly,1955,1955,3
 390,신생활,,Pyongyang,Korea,Korean,2,Monthly,1961,1962,5
 391,써클원 문예,,Pyongyang,Korea,Korean,2,Monthly,1957,1959,18
+2061,쏘련에 관한 담화 자료,,Pyongyang,Korea,Korean,2,Monthly,1953,1961,35
 392,아동문학,,Pyongyang,Korea,Korean,2,Monthly,1954,1964,116
 393,어린동무,,Pyongyang,Korea,Korean,2,Monthly,1949,1949,1
 394,우리 조국,,Pyongyang,Korea,Korean,2,Monthly,1954,1956,24
