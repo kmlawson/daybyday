@@ -11,7 +11,7 @@ header>div{width:100%}header{position:relative;overflow:hidden;padding:28px 0;bo
 #pick:focus-visible{outline:2px solid var(--accent)}svg{vertical-align:middle}
 .steps{gap:0}.steps button{font-size:20px;padding:7px 11px;border:0}.steps span{display:flex;align-items:center;font-size:13px;border-right:1px solid var(--line)}.steps span:last-child{border:0}
 #days{gap:0;border-block:1px solid;background:#e8eee9}#days button{flex:1;border:none;border-radius:0;font:bold 24px Georgia;padding:14px 0;position:relative}#days small{display:block;font:11px system-ui;letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}#days [aria-current]{background:var(--accent);color:white}button:disabled{opacity:.3;cursor:default}
-#filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px}#filters>*{background:#ffffff;height:44px;font-size:14px}#filters input{padding-left:36px;background:#ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23565b56' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E") no-repeat 10px center}
+#filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px}#filters>*{background:#ffffff;height:36px;font-size:14px;padding-block:5px}#filters input{padding-left:36px;background:#ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23565b56' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E") no-repeat 10px center}
 #status{font-size:13px;color:#5d6a62;margin:16px 0}details{margin:26px 0;border-top:2px solid}summary{list-style:none;padding:14px 0;border-bottom:1px solid;font:bold 24px Georgia}summary::-webkit-details-marker{display:none}summary:after{content:'+'}details[open] summary:after{content:'−'}b{font:600 13px system-ui;color:var(--accent);margin-right:auto;background:#dce9df;border-radius:20px;padding:3px 9px}
 article{border-bottom:1px solid var(--line);padding:15px 0;display:grid;grid-template-columns:40px 1fr 18% 13% 17%}article>svg{color:#5d6a62}h3{font: bold 20px Georgia}article small{display:block;font:13px system-ui;color:#5d6a62;margin-top:4px}.tag{justify-self:start;padding:5px 9px;background:#e8eee9;border:0;font-size:13px}article>span{overflow-wrap:anywhere;font-size:13px;color:#5d6a62}article>div:last-child{text-align:right;font-size:14px}
 dialog{background:#f4f5f3;color:inherit;border:1px solid;width:min(480px,95vw);padding:22px;line-height:1.6}dialog::backdrop{background:#18232188}dialog label{display:block;padding:6px}dialog p{margin:12px 0}dialog .bar{margin-top:0}#choices{max-height:50vh;overflow:auto}input{accent-color:var(--accent)}footer{border-top:4px double;padding-top:16px;font:14px Georgia}
@@ -23,7 +23,7 @@ header h1{font-size:48px;flex-shrink:0}
 header .subtitle{width:auto;max-width:36%;font:17px Georgia;letter-spacing:0}
 .subtitle span{display:block;font:13px system-ui;margin-top:4px}
 header button{margin-left:auto}
-.bar{margin:13px 0}#days button{padding:9px 0}#days small{margin-bottom:2px}
+.bar{margin:13px 0}#days button{padding:5px 0;font-size:19px;line-height:23px}#days small{margin-bottom:1px;line-height:1.2}
 #period{margin-top:7px;display:flex;gap:5px}#period button,.expand{padding:6px 10px;font-size:13px}
 #period [aria-pressed=true],.expand[aria-expanded=true]{background:#1f4a2c;color:#fff;border-color:#1f4a2c}
 details{margin:16px 0}summary{padding:10px 0}article{padding:11px 0}
@@ -788,6 +788,16 @@ details:not([open])>summary button.sectionPin{height:24px}
 .searchField .clearSearch{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;padding:0;background:transparent;font:22px/1 system-ui;color:var(--accent)}
 .clearSearch:hover{color:#111}
 #filters .searchField{padding:0;background:transparent}
+#filters .searchField input{padding-block:4px}
+@media(min-width:681px){
+ #filters{margin-block:8px}
+ :is(#byTitle,#byDate) details[open]>summary:has(.sectionPin){font-size:21px;line-height:1.2;padding-block:5px}
+}
+@media(max-width:680px){
+ #days button{padding-block:3px;min-height:40px;line-height:1.1}
+ #filters{margin-block:4px}
+ :is(#byTitle,#byDate) details[open]>summary:has(.sectionPin){font-size:16px;line-height:1.2;padding-block:4px}
+}
 #filters .searchField input{height:100%;width:100%;font-size:inherit;min-width:0}
 .dirTools .searchField{width:min(100%,400px)}
 #mapTools .searchField{width:170px}
