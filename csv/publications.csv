@@ -1,7 +1,7 @@
 ﻿publication_id,title,other_names,location,region,language,section,frequency,first_year,last_year,records
 1386,Azad Hind,,Singapore,Singapore,English,1,Daily,1944,1945,259
 0,Beijing Review,,Beijing / Beiping,China,English,1,Weekly,1979,1980,104
-1,China Critic,,Shanghai,China,English,1,Weekly,1929,1930,30
+1,China Critic,,Shanghai,China,English,1,Weekly,1929,1930,56
 2,China Mail,,Hong Kong,China,English,1,Daily,1866,1961,25087
 3,China Monthly Review,,Shanghai,China,English,1,Monthly,1950,1953,52
 4,China Pictorial,,Beijing / Beiping,China,English,1,Monthly,1957,1964,2
@@ -58,9 +58,11 @@
 1087,Pacific Affairs,,,United States / Canada,English,1,Monthly,1928,1942,98
 1971,Peking Magazine,Peking: News and Views of China,Beijing / Beiping,China,English,1,Monthly,1931,1931,6
 29,Peking Review,,Beijing / Beiping,China,English,1,Weekly,1958,1978,1076
+2048,People's China,,Beijing / Beiping,China,English,1,Twice monthly,1950,1957,104
 1217,Shanghai Evening Post and Mercury,,New York,United States,English,1,Weekly,1943,1946,4
 1218,Social Shanghai,,Shanghai,China,English,1,Monthly,1906,1912,12
 1976,Survey of People's Republic of China Press,Survey of China Mainland Press,Hong Kong,China,English,1,Weekly,1970,1976,347
+2049,The China Journal,The China Journal of Science and Arts,Shanghai,China,English,1,Monthly,1923,1939,53
 1387,The China Press,,Shanghai,China,English,1,Daily,1916,1949,2829
 1974,The China Review,Notes and Queries on the Far East,Hong Kong,China,English,1,Every two months,1873,1895,38
 1111,The Chinese Recorder,,Shanghai,China,English,1,Monthly,1915,1938,285
@@ -73,6 +75,7 @@
 30,The Manchurian Month,,Dalian,China,English,1,Monthly,1935,1936,10
 1115,The Missionary Recorder,,Fuzhou,China,English,1,Monthly,1867,1867,10
 1388,The People’s Korea,,Tokyo,Japan,English,1,Weekly,1961,1980,754
+2050,The Phoenix,The Phœnix,London,United Kingdom,English,1,Monthly,1870,1873,36
 1389,The Shanghai Times,,Shanghai,China,English,1,Daily,1925,1943,6195
 1970,The Trans-Pacific,,Tokyo,Japan,English,1,Weekly,1921,1938,741
 1059,The XXth Century,,Shanghai,China,English,1,Monthly,1941,1942,4
