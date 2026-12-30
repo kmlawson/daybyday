@@ -43,8 +43,8 @@ Join the files using **publication_id**. The publication table gives the title, 
 | date | Indexed day, month or year, or the first month of a bundle |
 | end_month | Last month of a bundle or combined issue when available |
 | type | `issue` or `bundle` |
-| archive_key | Blank for translation-only issues. Otherwise a local record key that may include a page or file reference |
-| url | Primary link to an Archive item, page or file, or the translation when no scan is indexed |
+| archive_key | Blank for issues available only from external readers. Otherwise a local record key that may include a page or file reference |
+| url | Primary link to an Archive item, page or file, the Yeoksayeou Korean original, or the Baokan translation when no scan is indexed |
 | translation_url | Link to a translation when available |
 | alternate_urls | Space-separated links to additional copies, when available |
 | note | Coverage details, estimated half-month or other qualifications |

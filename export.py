@@ -62,7 +62,10 @@ def emit(i, date, key, kind='issue', end='', note=''):
     if key.startswith('txlink-'):
         assert translation
         date, key = translated_date, ''
-    writers[year-year%5].writerow([ids[i],date,end,kind,key,link(key) if key else translation,' '.join(map(link,alt)),note,translation])
+    primary = link(key) if key else translation
+    if primary.startswith('https://yeoksayeou.github.io/'):
+        primary = primary.replace('?lang=en&issue=', '?issue=')
+    writers[year-year%5].writerow([ids[i],date,end,kind,key,primary,' '.join(map(link,alt)),note,translation])
 
 with ExitStack() as stack:
     for start, name in db['chunks'].items():

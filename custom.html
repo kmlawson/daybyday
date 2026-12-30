@@ -553,6 +553,11 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
 .entry .actions a[href^="https://archive.org/details/"]:is(:hover,:focus-visible){background:#10351e;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:680px){.entry .actions a[href^="https://archive.org/details/"]:not(.toc){padding:6px;min-height:38px;font-size:12px}}
 .actions .translation,.issues .translation{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#e4eee6;border:1px solid #abc5b2;color:var(--accent);border-radius:5px;font:600 12px system-ui;white-space:nowrap;min-height:32px;margin:2px;padding:5px}
+.koPair{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:100%}
+.actions .koPair{justify-content:flex-end}
+.actions .koPair a[href],.issues .koPair a[href]{display:inline-flex;justify-content:center;align-items:center;margin:0;padding:5px;min-width:43px;min-height:34px;font:600 12px/1.25 system-ui;border-radius:5px}
+.koPair a.original{background:var(--accent);color:white}
+.koPair a.original:hover{background:#10351e}
 .actions .translation:hover,.issues .translation:hover{background:#d1e5d6}
 #themes{margin:26px 0}
 #themes details.subjectStart{margin-top:32px}
@@ -5611,12 +5616,23 @@ function scanURL(key){
 function versions(keys,label){
  return `<span class="versions" style="--copies:${Math.min(4,keys.length)}">${label?'<small>'+label+'</small>':''}${keys.map((key,i)=>external(scanURL(key),'vers. '+(i+1))).join('')}</span>`
 }
+function koreanOriginal(url){
+ if(!url?.startsWith('https://yeoksayeou.github.io/'))return ''
+ const original=new URL(url)
+ original.searchParams.delete('lang')
+ return original.href
+}
 function issueLink(identifier,label,action=false){
  if(label==='Read issue'&&tatlerPages(identifier))label='View pages'
  const translation=index.translations[identifier]
  let extra=''
  if(translation){
   const [,url]=translation
+  const original=koreanOriginal(url)
+  if(original){
+   const prefix=action||!label?'':label+' · '
+   return '<span class="koPair"><a class="original" href="'+original+'" target="_blank" rel="noopener" title="Korean original">'+prefix+'Ko ↗</a><a class="translation" href="'+url.replaceAll('&','&amp;')+'" target="_blank" rel="noopener" title="English machine translation">En ↗</a></span>'
+  }
   const project=url.includes('baokan.pages.dev')?'Baokan':'Five Korean Colonial Period Periodicals'
   const only=identifier.startsWith('txlink-')
   const text=action?(only&&label!=='Read issue'?label+' · EN':'Translation'):only?label+' · EN':'EN'
@@ -7450,7 +7466,10 @@ function clLinks(item){
  if(!key.startsWith('txlink-'))add('Read',scanURL(key))
  const alternatives=volume&&volume[3]?.startsWith('alt=')?[volume[3].slice(4)]:index.alternates[key]||[]
  for(const [i,alt] of alternatives.entries())add('V'+(i+2),scanURL(alt))
- if(index.translations[key])add('EN',index.translations[key][1])
+ const translation=index.translations[key]?.[1]
+ const original=koreanOriginal(translation)
+ if(original)add('Ko',original)
+ if(translation)add(original?'En':'EN',translation)
  if(index.toc[key])add('ToC','https://froginawell.net/'+index.toc[key])
  return out
 }
@@ -7793,6 +7812,7 @@ function clIssue(parent,item,underDay=false){
  const note=(index.numberedLabels[item.key]||index.reportLabels[item.key])
  if(note)main.append(' · '+note)
  if(versions)main.append('vers. 1')
+ if(main.classList.contains('original'))main.append('Ko')
  if(main.classList.contains('translation')){
   main.removeAttribute('aria-label')
   main.append('EN')
