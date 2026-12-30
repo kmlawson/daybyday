@@ -1,0 +1,49 @@
+{
+  "Society & Politics": {
+    "Women's Periodicals": "women.csv",
+    "Treaty Port & Expatriate Press": "treaty-ports.csv",
+    "Jewish & Émigré Press": "jewish-emigre.csv",
+    "Religion & Missionaries": "religion.csv",
+    "Socialism, Communism & Labour": "labour.csv",
+    "Military & War": "war.csv",
+    "International Affairs & Intelligence": "international.csv",
+    "Government Gazettes & Official Publications": "official.csv",
+    "Late Qing Reform & Revolution": "qing.csv",
+    "New Culture & Intellectual Debate": "new-culture.csv",
+    "Japanese-Language Press Beyond Japan": "japanese-abroad.csv",
+    "Resistance to Japan": "resistance.csv",
+    "Cold War Asia for English Readers": "cold-war.csv",
+    "Anarchism & Libertarian Movements": "anarchism.csv",
+    "Women’s Suffrage": "suffrage.csv",
+    "Immigrant Press in the United States": "immigrant-us.csv"
+  },
+  "Arts, Literature & Popular Culture": {
+    "Illustrated Press & Photography": "illustrated.csv",
+    "Film & Popular Entertainment": "cinema.csv",
+    "Satire, Cartoons & Comics": "satire.csv",
+    "Science Fiction & Fantasy": "science-fiction.csv",
+    "Literature & Literary Culture": "literature.csv",
+    "Music, Radio & Broadcasting": "music.csv",
+    "Architecture, Design & Interiors": "architecture.csv",
+    "Shanghai’s Little Newspapers (Xiaobao)": "xiaobao.csv",
+    "Language, Script Reform & Translation": "language.csv",
+    "Fashion & Dressmaking": "fashion.csv",
+    "Books, Publishing & Reviews": "publishing.csv"
+  },
+  "Science, Health & Technology": {
+    "Academic Journals": "academic.csv",
+    "Science, Technology & Invention": "science.csv",
+    "Medicine, Health & Hygiene": "health.csv",
+    "Geography & Earth Sciences": "geography.csv",
+    "Manufacturing & Industrial Development": "manufacturing.csv"
+  },
+  "Commerce, Travel & Everyday Life": {
+    "Business, Commerce & Economics": "business.csv",
+    "Travel & Exploration": "travel.csv",
+    "Agriculture & Rural Life": "agriculture.csv",
+    "Education, Students & Youth": "education.csv",
+    "Evening & Night Newspapers": "evening.csv",
+    "Rail, Road & Shipping": "transport.csv",
+    "Banking, Markets & Economic Statistics": "markets.csv"
+  }
+}

@@ -9,6 +9,8 @@ This snapshot indexes 2,954,737 records across 2,061 publications. It includes E
 
 The undated CSV preserves individual scan links separately from calendar totals. Issues with a known year but no month or day are listed under that year.
 
+[Browse the editable theme lists](docs/themes/README.md)
+
 ### Browse offline
 
 Extract the complete download and open `index.html` in a browser. Keep `custom.html`, `data/` and `runs/` next to it. Browsing uses local files. Opening scans and external resources requires an internet connection.
