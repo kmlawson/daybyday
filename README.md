@@ -3,7 +3,7 @@
 
 [Download the complete index and data](https://github.com/kmlawson/daybyday/archive/refs/heads/main.zip) · [Download the publication list](https://raw.githubusercontent.com/kmlawson/daybyday/main/csv/publications.csv) · [Browse CSV files by year](csv/)
 
-This snapshot indexes 2,954,597 records across 2,060 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
+This snapshot indexes 2,954,599 records across 2,060 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
 
 [Links shared by Moss on Stone](docs/moss.md) · [Issues without a known year](csv/undated.csv)
 
