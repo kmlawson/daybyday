@@ -572,6 +572,8 @@ button.titleLink:is([lang=ja],[lang=zh],[lang=ko]),#pubName{line-height:1.4;over
 .readingControls input{width:16px;height:16px;margin:0}
 .readingControls small{flex-basis:100%;color:#43584b}
 .readingControls small[hidden]{display:none}
+#jumpThemes{margin-left:auto;color:var(--accent);font:600 14px system-ui}
+@media(max-width:540px){#jumpThemes{order:1;width:100%}}
 #themeTools{margin:24px 0 0;border-top:2px solid var(--accent);padding-top:16px}
 #themeTools .bar{flex-wrap:wrap}
 #themeTools h3{margin:0;font:bold 23px Georgia;color:var(--accent)}
@@ -884,14 +886,14 @@ details:not([open])>summary button.sectionPin{height:24px}
 
 </section>
 <section id="directory" hidden>
-<div class="bar"><h2>Publications</h2><button onclick="leaveTimeline()">‹ Back</button></div>
+<div class="bar"><h2>Publications</h2><button type="button" id="jumpThemes" aria-controls="themeTools">Browse by theme ↓</button><button onclick="leaveTimeline()">‹ Back</button></div>
 <div class="dirTools"><input type="search" id="directorySearch" placeholder="Title, city, language or country" aria-label="Search the publication directory">
 <label><input type="checkbox" id="includeWorld"> Include publications beyond East Asia</label><button id="customToggle" aria-pressed="false">Custom List</button><span id="dirFacets" style="display:contents"></span><button hidden id="dirCountry" class="removeCountry" onclick="filterDirectoryCountry('')"></button><span role="status" id="dirCount"></span><button type="button" id="exportList" title="Download all matching publications as CSV">Export list ↓</button></div>
 <div hidden id="customTools"><strong role="status" id="clCount"></strong><button id="clSelectAll" title="Select all matching publications across pages">Select all</button><button id="clBrowse"></button><button id="clClear">Clear checks</button><button class="clPrimary" id="clBuild">Build Custom List Page</button></div>
 <div class="readingControls" id="directoryReading"></div><div id="eraKey"><span>First and last years</span><b class="era early">1840–1899</b><b class="era middle">1900–1945</b><b class="era late">1946–1980</b></div><div id="dirWrap"><table aria-label="Publication directory"><thead><tr id="dirHead"></tr></thead><tbody id="dirRows"></tbody></table></div>
 <div id="dirPages"><button onclick="changePage(-1)">‹ Previous</button><span></span><button onclick="changePage(1)">Next ›</button></div>
 <div id="themeTools">
-<div class="bar"><h3>Browse by theme</h3><label><input type="checkbox" id="themeColor" autocomplete="off"> Color by issue count</label><label>Sort by <select id="themeSort"><option value="title">Title</option><option value="total">Number of Total Issues</option></select></label></div>
+<div class="bar"><h3 tabindex="-1" id="themeHeading">Browse by theme</h3><label><input type="checkbox" id="themeColor" autocomplete="off"> Color by issue count</label><label>Sort by <select id="themeSort"><option value="title">Title</option><option value="total">Number of Total Issues</option></select></label></div>
 <div id="themeKey" hidden class="heatKey" aria-label="Number of issues"></div>
 </div>
 <section id="themes" aria-label="Browse by theme"></section>
@@ -6456,6 +6458,10 @@ function setThemeColor(enabled){
  $('themes').classList.toggle('colored',enabled)
 }
 $('themeColor').onchange=()=>{setThemeColor($('themeColor').checked);syncHash()}
+$('jumpThemes').onclick=()=>{
+ $('themeHeading').focus({preventScroll:true})
+ $('themeTools').scrollIntoView({block:'start'})
+}
 $('themeSort').onchange=()=>{drawThemes(directoryTitles());syncHash()}
 function drawThemes(list){
  const panel=$('themes')
@@ -6521,7 +6527,7 @@ function drawThemes(list){
   section.open=opened.has(label)
   panel.append(section)
  }
- $('themeTools').hidden=!panel.childElementCount
+ $('jumpThemes').hidden=$('themeTools').hidden=!panel.childElementCount
 }
 let directoryCountry=''
 const dirFacets={city:'',language:'',frequency:''}
