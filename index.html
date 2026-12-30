@@ -101,7 +101,7 @@ body{max-width:1460px}
 .entry .tag{font-size:12px;padding:2px 6px;margin-right:4px;color:var(--accent);font-weight:500}
 .entry .actions{text-align:right;font-size:13px;max-width:128px;line-height:1.7}
 .actions .expand{padding:6px 8px;font-size:12px;white-space:nowrap}
-.entry .run{white-space:normal}
+
 .entry h3 time.reportDate{white-space:normal;overflow-wrap:anywhere}
 .results #status{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 #status .removeCity{padding:5px 9px;display:inline-flex;align-items:center;gap:8px;background:#dce9df;color:var(--accent);border:0;font-weight:600}
@@ -109,7 +109,8 @@ body{max-width:1460px}
 @media(min-width:1000px){
  .publications{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;position:relative;align-items:start}
  .publicationColumn>.importanceBreak:first-child{border-top:0}
- .publications:after{content:'';position:absolute;inset:0 auto 0 50%;border-left:1px solid var(--line);pointer-events:none}
+ .publicationColumn+.publicationColumn{position:relative}
+ .publicationColumn+.publicationColumn:before{content:'';position:absolute;inset:0 auto 0 -18px;border-left:1px solid var(--line);pointer-events:none}
  .entry .issues section{display:block}
  .entry .issues strong{display:block;margin-bottom:6px}
 }
@@ -178,6 +179,12 @@ button.titleLink{font:inherit;color:inherit;letter-spacing:inherit;background:tr
 button.titleLink:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #publication{width:min(940px,96vw);max-height:90dvh;padding:0 16px 16px;overscroll-behavior:contain}
 #publication .bar{position:sticky;top:0;background:#f4f5f3;margin:0;padding:12px 0;z-index:2;gap:8px;border-bottom:1px solid var(--line)}
+@media(min-width:1500px){
+ body:has(main:not([hidden])){max-width:1960px;padding-inline:min(3vw,56px)}
+ .publications{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+ .publicationColumn+.publicationColumn:before{left:-12px}
+}
+#pubMeta{color:var(--muted);font:14px/1.45 system-ui;padding:8px 0}
 #pubName{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #pubName::after{content:' ↗';font:16px system-ui}
 #publicationPage{max-width:1080px;margin:0 auto}
@@ -932,7 +939,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <div class="bar"><span id="pageMeta"></span><label>Jump to year <select id="pageYear"></select></label></div>
 <div id="pageList"></div>
 </section>
-<dialog id="publication" aria-labelledby="pubName"><div class="bar"><h2><a id="pubName" title="Open the full publication page"></a></h2><select id="pubYear" aria-label="Jump to year"></select><button onclick="$('publication').close()">Close</button></div><div id="pubList"></div></dialog>
+<dialog id="publication" aria-labelledby="pubName"><div class="bar"><h2><a id="pubName" title="Open the full publication page"></a></h2><select id="pubYear" aria-label="Jump to year"></select><button onclick="$('publication').close()">Close</button></div><div id="pubMeta"></div><div id="pubList"></div></dialog>
 <dialog id="prefs"><div class="bar"><h2>Publications</h2><button onclick="prefs.close()">Done</button></div><button onclick="toggleAll(true)">Select all</button> <button onclick="toggleAll(false)">Clear all</button><input type="search" id="findPaper" placeholder="Filter publications by name or city" aria-label="Filter publication options"><div class="readingControls" id="pickerReading"></div><div id="choices"></div></dialog>
 <dialog id="info"><div class="bar"><h2>About the index</h2><button onclick="info.close()">Close</button></div>
 <p>You can download this entire site and its data here: <a href="https://github.com/kmlawson/daybyday" target="_blank" rel="noopener noreferrer">Day by Day GitHub repository ↗</a>.</p>
@@ -5444,6 +5451,11 @@ let frequency=''
 function filterFrequency(value){frequency=value===frequency?'':value;render()}
 const excludedLanguages=new Set()
 let language=''
+// ISO 639-1 except MU, a local shorthand for multilingual publications.
+const issueLanguageCodes={Catalan:'CA',Chinese:'ZH',Dutch:'NL',English:'EN',Esperanto:'EO',French:'FR',German:'DE',Icelandic:'IS',Italian:'IT',Japanese:'JA',Korean:'KO',Multilingual:'MU',Polish:'PL',Portuguese:'PT',Spanish:'ES',Tatar:'TT',Telugu:'TE',Ukrainian:'UK',Yiddish:'YI'}
+function issueLanguage(p){
+ return `<button class="language" title="${p.l}" aria-label="Filter by ${p.l}" onclick="filterLanguage('${p.l}')">${issueLanguageCodes[p.l]||p.l}</button>`
+}
 function filterLanguage(value){
  excludedLanguages.clear()
  language=value===language?'':value
@@ -5556,7 +5568,7 @@ function visible(p){
  if((p.bundle||p.onlyVolumes)&&!bundleToggle.checked)return false
  const group=languageGroup(p)
  const q=normalize($('query').value)
- return (!frequency||frequency===cadenceAt(p,selected||''))&&languageOn(group)&&!excludedLanguages.has(p.l)&&!hidden.has(p.id)&&matchesRegion(p)&&(!$('city').value||issueCities(p,selected).includes($('city').value))&&p.search.includes(q)
+ return (!frequency||frequency===cadenceAt(p,selected||''))&&(language&&language!=='Other'?language===p.l:languageOn(group))&&!excludedLanguages.has(p.l)&&!hidden.has(p.id)&&matchesRegion(p)&&(!$('city').value||issueCities(p,selected).includes($('city').value))&&p.search.includes(q)
 }
 
 const index=JSON.parse($('records').textContent)
@@ -5882,7 +5894,7 @@ function render(){
  const selectedOthers=additional.filter(l=>language?language===l:languageOn('Other')&&!excludedLanguages.has(l)).length
  $('otherAll').checked=selectedOthers===additional.length
  $('otherAll').indeterminate=selectedOthers>0&&selectedOthers<additional.length
- $('en').closest('details').hidden=!['English','Other'].some(languageOn)
+ $('en').closest('details').hidden=!['English','Other'].some(languageOn)&&!selectedOthers
  $('other').closest('details').hidden=!['Chinese','Japanese','Korean'].some(languageOn)
  const list=papers.filter(p=>visible(p)&&grouped.has(p.id))
  const bound=activeVolumes(selected||'',scope)
@@ -5959,19 +5971,28 @@ function volumeLink([a,b,id,note]){
  if(note.startsWith('alt='))return versions([id,note.slice(4)],label)
  return external(url,label)
 }
+const wideListings=matchMedia('(min-width:1500px)')
+wideListings.addEventListener('change',()=>{
+ if(!document.querySelector('main').hidden)render()
+})
 function publicationColumns(pubs,rows){
  if(!rows.length)return ''
- // Keep the sorted sequence intact when columns stack, including every leading pin.
- const split=Math.max(Math.ceil(rows.length/2),pubs.filter(p=>Number.isFinite(pinOrder(p))).length)
- const column=items=>'<div class="publicationColumn">'+items.join('')+'</div>'
- return '<div class="publications">'+column(rows.slice(0,split))+(split<rows.length?column(rows.slice(split)):'')+'</div>'
+ // Fill down each column in order, keeping every leading pin in the first.
+ const pins=pubs.filter(p=>Number.isFinite(pinOrder(p))).length
+ let html='',start=0
+ for(let left=wideListings.matches?3:2;left&&start<rows.length;left--){
+  const size=Math.max(Math.ceil((rows.length-start)/left),start===0?pins:0)
+  html+='<div class="publicationColumn">'+rows.slice(start,start+size).join('')+'</div>'
+  start+=size
+ }
+ return '<div class="publications">'+html+'</div>'
 }
 function sectionContent(group,entries,key,summary,volumes){
  const regular=group.filter(p=>!p.bundle)
  const monthly=group.filter(p=>p.bundle)
  if(!monthly.length&&!volumes.length)return publicationRows(regular,entries,key===0,summary)
  const rows=volumes.map(({p,items})=>`<div class="entry"><article data-id="${p.id}"><div class="publicationInfo">${publicationIcon(p)}${pinButton(p)}<h3><button class="titleLink" lang="${titleLang(p)}" onclick="openPublication(${p.id},'${items[0][0]}-01')">${p.names[0]}</button></h3>
- <small>${p.cities.map((city,i)=>`<button class="tag" onclick="filterCity(${p.id},${i})">${city}</button>`).join('')}${p.l} · ${countryButton(countryAt(p))} · ${totalLabel(p)}</small>
+ <small>${p.cities.map((city,i)=>`<button class="tag" onclick="filterCity(${p.id},${i})">${city}</button>`).join('')}${issueLanguage(p)} · ${countryButton(countryAt(p))}</small>
  </div><div class="boundLinks">${volumeLinks(items)}</div></article></div>`)
  return (regular.length?publicationRows(regular,entries,key===0,summary):'')+
   '<div class="bundleList"><h4>Bundles <small>Individual dates may be missing</small></h4>'+
@@ -5990,9 +6011,8 @@ function publicationRows(group,entries,english,summary){
  const cities=issueCities(p,issues[0]?.date||selected).map(city=>`<button class="tag" onclick="filterCity(${p.id},${p.cities.indexOf(city)})">${city}</button>`).join('')
  const freq=cadenceAt(p,issues[0]?.date||selected||'')
  const cadence=freq==='Other'?'':`<button class="cadence ${freq.toLowerCase()}" onclick="filterFrequency('${freq}')">${frequencyLabel(freq)}</button>`
- const meta=[...(p.names[0]==='Japan Times'||p.names[0]==='Peking Magazine'||p.names[0]==='The China Journal'||timesWeekly(p)||surveyPress(p)?[]:p.names.slice(1).map(n=>`<span lang="${titleLang(p,n)}">${n}</span>`)),cadence,languageGroup(p)!=='Other'?`<button class="language" onclick="filterLanguage('${p.l}')">${p.l}</button>`:p.l,countryButton(countryAt(p,issues[0]?.date||selected))].filter(Boolean)
- const run=`<span class="run">${totalLabel(p)} · ${p.years}</span>`
- return `<div class="entry${gap?' importanceBreak':''}" data-frequency="${freq}"><article data-id="${p.id}"><div class="publicationInfo">${publicationIcon(p)}${pinButton(p)}<h3><button class="titleLink" lang="${titleLang(p)}" aria-haspopup="dialog" onclick="openPublication(${p.id},'${issues[0]?.date||selected}')">${rowName(p,issues)}</button> ${!issues.length?`<time>${selected.slice(0,4)}</time>`:summary?'':issueDates(p,issues)}</h3><small>${cities}${[...meta,run].join(' · ')}</small></div><div class="actions">${links}</div></article></div>`
+ const meta=[cadence,issueLanguage(p),countryButton(countryAt(p,issues[0]?.date||selected))].filter(Boolean)
+ return `<div class="entry${gap?' importanceBreak':''}" data-frequency="${freq}"><article data-id="${p.id}"><div class="publicationInfo">${publicationIcon(p)}${pinButton(p)}<h3><button class="titleLink" lang="${titleLang(p)}" aria-haspopup="dialog" onclick="openPublication(${p.id},'${issues[0]?.date||selected}')">${rowName(p,issues)}</button> ${!issues.length?`<time>${selected.slice(0,4)}</time>`:summary?'':issueDates(p,issues)}</h3><small>${cities}${meta.join(' · ')}</small></div><div class="actions">${links}</div></article></div>`
  }))
 }
 function setLayout(value){byDay=value;render()}
@@ -6219,7 +6239,10 @@ function openPublication(id,issueDate=selected||'',full=false){
  const p=papers[id],list=$(full?'pageList':'pubList'),select=$(full?'pageYear':'pubYear'),dialog=$('publication')
  const heading=$(full?'pageName':'pubName')
  $('pubName').dataset.route='publication/'+index.publicationIds[id]
- if(!full)heading.href=(clPage?'index.html#':'#')+heading.dataset.route
+ if(!full){
+  heading.href=(clPage?'index.html#':'#')+heading.dataset.route
+  $('pubMeta').textContent=[p.l,p.years,totalLabel(p)].filter(Boolean).join(' · ')
+ }
  else {
   const city=['Various','Unspecified','Unknown',p.r].includes(p.c)?'':p.c
   $('pageMeta').textContent=[p.l,p.years,totalLabel(p),city].filter(Boolean).join(' · ')
@@ -6906,7 +6929,7 @@ function readHash(hash){
  cities()
  setChoice($('city'),params.get('city'))
  const langs=[...$('languages').children].map(b=>b.textContent)
- language=langs.includes(params.get('lang'))?params.get('lang'):''
+ language=(langs.includes(params.get('lang'))||additional.includes(params.get('lang')))?params.get('lang'):''
  excludedLanguages.clear()
  if(!language)for(const l of (params.get('off')||'').split(','))if(langs.includes(l)||additional.includes(l))excludedLanguages.add(l)
  frequency=frequencies.includes(params.get('freq'))?params.get('freq'):''
