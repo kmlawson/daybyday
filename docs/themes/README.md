@@ -18,7 +18,7 @@ The counts below reflect the initial curation. The website recalculates counts f
 - [Leading East Asia English Newspapers](east-asia-english-newspapers.csv) (20) — English-language dailies and weeklies including Japan Times, Japan Advertiser, Japan Weekly Mail, Japan Chronicle, Japan Chronicle Weekly and North China Herald.
 - [Treaty Port & Expatriate Press](treaty-ports.csv) (29) — China Mail, China Weekly Review, Hong Kong Daily Press
 - [Jewish & Émigré Press](jewish-emigre.csv) (8) — Acht Uhr Abendblatt, Gelbe Post, Mitteilungen der Vereinigung der Emigranten-Ärzte in Shanghai
-- [Religion & Missionaries](religion.csv) (27) — 佛學半月刊, 佛學月刊, 佛教日報
+- [Religion & Missionaries](religion.csv) (28) — 佛學半月刊, 佛學月刊, 佛教日報
 - [Socialism, Communism & Labour](labour.csv) (91) — 人民日報, 労働婦人, 工人之路
 - [Military & War](war.csv) (20) — 山東榮軍, 抗戰日報, 救亡日報
 - [International Affairs & Intelligence](international.csv) (63) — Beijing Review, China Monthly Review, China Weekly Review
