@@ -1,6 +1,7 @@
 {
   "Society & Politics": {
     "Women's Periodicals": "women.csv",
+    "Leading East Asia English Newspapers": "east-asia-english-newspapers.csv",
     "Treaty Port & Expatriate Press": "treaty-ports.csv",
     "Jewish & Émigré Press": "jewish-emigre.csv",
     "Religion & Missionaries": "religion.csv",
