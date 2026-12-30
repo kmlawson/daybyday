@@ -5320,6 +5320,10 @@ mainView.addEventListener('touchend',e=>{
  if(e.cancelable)e.preventDefault()
  go(move({day:'Day',month:'Month',year:'Year'}[scope],dx<0?1:-1),scope)
 },{passive:false})
+// Release a committed selection so arrow keys resume date navigation.
+mainView.addEventListener('change',e=>{
+ if(e.target instanceof HTMLSelectElement && e.target===document.activeElement)e.target.blur()
+})
 document.addEventListener('keydown',e=>{
  if(mainView.hidden||e.defaultPrevented||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||
     e.target.closest('input,select,textarea,[contenteditable]')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
