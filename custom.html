@@ -101,7 +101,8 @@ body{max-width:1460px}
 .entry .tag{font-size:12px;padding:2px 6px;margin-right:4px;color:var(--accent);font-weight:500}
 .entry .actions{text-align:right;font-size:13px;max-width:128px;line-height:1.7}
 .actions .expand{padding:6px 8px;font-size:12px;white-space:nowrap}
-.entry .run{white-space:nowrap}
+.entry .run{white-space:normal}
+.entry h3 time.reportDate{white-space:normal;overflow-wrap:anywhere}
 .results #status{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 #status .removeCity{padding:5px 9px;display:inline-flex;align-items:center;gap:8px;background:#dce9df;color:var(--accent);border:0;font-weight:600}
 #status .removeCity:hover{background:#c9decd}
@@ -677,7 +678,14 @@ details:not([open])>summary button.sectionPin{height:24px}
 @media(max-width:680px){#steps span{flex:1 1 auto}}
 .versions,.issues.monthly .versions{display:inline-grid;grid-template-columns:repeat(var(--copies),max-content);gap:3px;align-items:center;vertical-align:middle}
 .versions small{grid-column:1/-1;font-size:12px;text-align:left}
-.entry .actions:has(.versions),.entry article>.boundLinks:has(.versions){max-width:none}
+.entry .actions:has(.versions),.entry article>.boundLinks:has(.versions){max-width:100%;min-width:0}
+.entry article :is(.actions,.boundLinks) a[href]:not(.toc),.entry .actions .expand{
+ box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+.entry article .versions{max-width:100%;grid-template-columns:repeat(var(--copies),minmax(0,max-content))}
+@media(max-width:680px){
+ .entry article .versions{grid-template-columns:repeat(min(2,var(--copies)),minmax(0,max-content))}
+}
 .entry .actions .versions a[href],.boundLinks .versions a,.issues .versions a{font-size:12px;padding:5px 6px;white-space:nowrap;margin:0}
 @media(max-width:680px){.entry article:has(.versions){flex-wrap:wrap}.entry article:has(.versions)>.actions,.entry article:has(.versions)>.boundLinks{margin-left:auto}}
 #customToggle[aria-pressed=true],.clPrimary{background:var(--accent);color:white;border-color:var(--accent)}
@@ -5627,6 +5635,8 @@ function issueLink(identifier,label,action=false){
 const formatDay=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
 const formatMonth=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
 function issueDates(p,issues){
+ const report=issues.length===1&&index.reportLabels[issues[0].identifier]
+ if(report&&surveyPress(p)&&report.includes(' · '))return '<time class="reportDate">'+report+'</time>'
  if(issues.length===1&&issues[0].identifier==='trans-pacific-1923-02-03')return '<time datetime="1923-02">February–March 1923</time>'
  if(issues.length&&issues.every(m=>m.identifier.startsWith('txlink-'))){
   const stamps=new Set(issues.map(m=>index.translations[m.identifier][0]))
@@ -5635,7 +5645,7 @@ function issueDates(p,issues){
  const half=index.halfLabels[issues[0]?.identifier]
  if(half&&issues.length===1)return '<time title="Estimated coverage from issue order">'+(half===1?'First':'Second')+' half of '+formatMonth.format(new Date(issues[0].date))+'</time>'
  const dates=new Set(issues.map(m=>['Monthly','Quarterly'].includes(p.freq)||m.monthly?m.date.slice(0,7):m.date))
- return [...dates].sort().map(date=>`<time datetime="${date}">${(date.length===7?formatMonth:formatDay).format(new Date(date))}</time>`).join(' ')
+ return [...dates].sort().map(date=>`<time datetime="${date}">${(date.length===7?formatMonth:formatDay).format(new Date(date))}</time>`).join(' ')+(report?'<time class="reportDate"> · '+report+'</time>':'')
 }
 const frequencyLabel=f=>f==='Semimonthly'?'Twice monthly':f==='Bimonthly'?'Every two months':f
 const monthlyFrom={"Boys' Life":"1911-06","Air Force Magazine":"1941-08","Leatherneck":"1926-06","New Outlook":"1932-03","School Life":"1921-09","The Catholic Mind":"1943-01","The Critic":"1898-07","The Rambler":"1848-09","Zion’s Herald":"1955-04"}
@@ -5711,8 +5721,10 @@ function compare(a,b,date=selected){
  }
 }
 function editionLabel(m,i,a){
- if(m.monthly&&surveyPress(papers[m.id]))return index.reportLabels[m.identifier]+' (month only)'
- if(index.reportLabels[m.identifier])return index.reportLabels[m.identifier]
+ if(index.reportLabels[m.identifier]){
+  if(a.length===1)return 'Read issue'
+  return index.reportLabels[m.identifier].replace(/^Supplement No\. /,'Suppl. ').split(' · ')[0]
+ }
  if(papers[m.id].bundle)return bundleSpan(m.date.slice(0,7),m.date.slice(0,7))+(a.length===1?'':' #'+(i+1))
  const number=m.identifier.match(/^sim_journal-officiel-de-la-republique-francaise_.*_(\d+)$/)
  if(number&&a.length>1)return 'No. '+number[1]
