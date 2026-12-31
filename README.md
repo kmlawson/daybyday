@@ -21,7 +21,7 @@ Extract the complete download and open `index.html` in a browser. Keep `custom.h
 
 Keep both data directories on the server. Upload new files before replacing the HTML. The filenames contain content hashes, so unchanged files can stay cached.
 
-- `data/` contains five-year blocks for the calendar.
+- `data/` contains five-year blocks for the calendar and one compact `stream.*.js` file for the vertical issue timeline. Open `index.html#?timeline=1&stream=10` to start with East Asia. Annual totals are built in. Finer zoom levels share one local file across all regions and years. A longer-running issue appears once per applicable period, so summing daily counts will overstate unique issues.
 - `runs/` contains complete publication runs for custom lists. A title larger than 16 KiB gets its own file. Smaller titles share up to 16 KiB of payload with at most 32 titles per file. Bundles stored in the catalog need no extra file.
 - The custom page requests at most four run files at a time and reuses each file across years. If a year needs more than 32 additional files, or a run file fails to load, it uses the corresponding calendar block.
 
