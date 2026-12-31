@@ -942,7 +942,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 </div>
 <div id="flowLang" class="flowNav"></div>
 <div class="flowNav"><input type="search" id="flowFind" placeholder="Title, city or country" aria-label="Filter stream by title or place"><details id="flowFilters"><summary>Frequency</summary><div id="flowFreq" class="flowNav"></div></details></div>
-<div id="flowHelp">Width shows issue count. At 5 or 10 years, each row still represents one year. Longer issues repeat during coverage. Weeks open on their first day. Bundles excluded.</div>
+<div id="flowHelp">Width shows issue count. At 5 or 10 years, each row still represents one year. Lighter shades show coverage without an issue date in that period. Weeks open on their first day. Bundles excluded.</div>
 <div id="flowInfo" aria-live="polite"></div>
 <div id="flowScroll" tabindex="0" role="region" aria-label="Issue stream, earliest first" aria-describedby="flowHelp"><div id="flowRows"></div></div>
 </div>
@@ -6909,7 +6909,11 @@ function streamRow(stamp){
  if(flowCache.has(stamp))return flowCache.get(stamp)
  if(flowCache.size>=600)flowCache.delete(flowCache.keys().next().value)
  const cacheKey=flowUnit()+stamp
- const counts=rawPeriods.get(cacheKey)||new Map(),add=id=>counts.set(id,(counts.get(id)||0)+1)
+ const {counts,soft}=rawPeriods.get(cacheKey)||{counts:new Map(),soft:new Map()}
+ function add(id,indirect=false){
+  counts.set(id,(counts.get(id)||0)+1)
+  if(indirect)soft.set(id,(soft.get(id)||0)+1)
+ }
  if(stamp.length===4){
   for(const p of flowList)counts.set(p.id,(index.coverage[p.id][stamp]||0)-p.volumes.filter(([a])=>a.startsWith(stamp)).length)
  }else if(!rawPeriods.has(cacheKey)){
@@ -6929,21 +6933,25 @@ function streamRow(stamp){
   if(stamp.length===7){
    const days=new Date(Date.UTC(+stamp.slice(0,4),+stamp.slice(5),0)).getUTCDate()
    for(let d=1;d<=days;d++)for(const [id] of flowDays(stamp+'-'+String(d).padStart(2,'0')))add(id)
-   for(const [id] of flowMonths[stamp]||[])add(id)
+   for(const [id,key,date] of flowMonths[stamp]||[])add(id,!date.startsWith(stamp))
   }else{
    // Carry in active issues once, then add only new arrivals through Sunday.
    const seen=new Set()
-   function include(id,key){if(!seen.has(key)){seen.add(key);add(id)}}
-   for(const item of lookup(stamp,flowDays,flowMonths))include(item.id,item.identifier)
+   function include(id,key,date){
+    if(seen.has(key))return
+    seen.add(key)
+    add(id,date.length!==10||date<stamp||Date.parse(date)>last)
+   }
+   for(const item of lookup(stamp,flowDays,flowMonths))include(item.id,item.identifier,item.monthly?item.date.slice(0,7):item.date)
    for(let t=Date.parse(stamp)+day;t<=last;t+=day){
     const date=iso(new Date(t))
     const next=block&&chunkStart(date.slice(0,4))!==start?streamBlock(start+5):null
-    for(const [id,key] of next?next.dates[date]||[]:flowDays(date))include(id,key)
-    if(date.endsWith('-01'))for(const [id,key] of (next?.monthly||flowMonths)[date.slice(0,7)]||[])include(id,key)
+    for(const [id,key] of next?next.dates[date]||[]:flowDays(date))include(id,key,date)
+    if(date.endsWith('-01'))for(const [id,key,issued] of (next?.monthly||flowMonths)[date.slice(0,7)]||[])include(id,key,issued.slice(0,7))
    }
   }
   if(rawPeriods.size>=600)rawPeriods.delete(rawPeriods.keys().next().value)
-  rawPeriods.set(cacheKey,counts)
+  rawPeriods.set(cacheKey,{counts,soft})
  }
  let total=0
  const parts=flowList.filter(p=>counts.get(p.id)>0&&flowAllows(p,stamp)).map(p=>{
@@ -6951,9 +6959,18 @@ function streamRow(stamp){
   total+=counts.get(p.id)
   const seed=index.publicationIds[p.id]
   const color='hsl('+(tones[family(p)]+seed%11-5)+' 50% '+(35+seed*17%31)+'%)'
-  return {p,start,end:total,color}
+  return {p,start,end:total,color,split:total-(soft.get(p.id)||0)}
  })
- const gradient=parts.map(x=>x.color+' '+100*x.start/total+'% '+100*x.end/total+'%').join(',')
+ // Keep the full width when one title has both new and carried issues.
+ const stops=[]
+ function stripe(color,a,b){
+  if(b>a)stops.push(color+' '+100*a/total+'% '+100*b/total+'%')
+ }
+ for(const x of parts){
+  stripe(x.color,x.start,x.split)
+  stripe(x.color.replace(')',' / 74%)'),x.split,x.end)
+ }
+ const gradient=stops.join(',')
  const row={total,parts,gradient}
  flowCache.set(stamp,row)
  return row
@@ -6995,7 +7012,7 @@ function paintStream(){
     const rect=bar.getBoundingClientRect(),pos=(e.clientX-rect.left)/rect.width*row.total
     const hit=row.parts.find(x=>pos>=x.start&&pos<x.end)
     text+=' · '+row.parts.length+' titles'
-    if(hit)text+=' · '+[hit.p.l,hit.p.c,hit.p.names[0],hit.end-hit.start].filter(Boolean).join(' · ')
+    if(hit)text+=' · '+[hit.p.l,hit.p.c,hit.p.names[0],hit.end-hit.start,pos>=hit.split?'Coverage':''].filter(Boolean).join(' · ')
    }
    $('flowInfo').textContent=text
   }
