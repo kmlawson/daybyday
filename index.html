@@ -7023,8 +7023,7 @@ function streamMode(on,params){
    const bands=params.get('bands')||''
    flowLanguages.forEach((b,i)=>b.checked=bands[bands.length===5&&i>=5?4:i]!=='0')
   }
-  if(!jump.value)jump.value=selected||'1840-01-01'
-  resetStream()
+  resetStream(params?!valid(params.get('at')):automaticStart)
  }else fillRows()
  syncHash()
 }
@@ -7039,7 +7038,46 @@ for(const [id,delta] of [['flowIn',1],['flowOut',-1]])$(id).onclick=()=>{
  scale.selectedIndex+=delta
  scale.onchange()
 }
-function resetStream(){
+// Annual totals need no download. For finer scales, visit only years with
+// candidate publications and check the actual dates, including cadence changes.
+function firstStreamDate(sums){
+ if(flowUnit()==='year'){
+  const i=sums.findIndex(n=>n>0)
+  return i<0?'':flowFull(flowStamp(i))
+ }
+ const candidates=new Map()
+ for(const p of flowList){
+  for(const year of Object.keys(index.coverage[p.id])){
+   if(!candidates.has(year))candidates.set(year,new Set())
+   candidates.get(year).add(p.id)
+  }
+ }
+ for(const year of [...candidates.keys()].sort()){
+  const ids=candidates.get(year)
+  const block=index.streams?streamBlock(chunkStart(year)):null
+  const rows=block?.monthly||index.months
+  for(let m=1;m<=12;m++){
+   const month=year+'-'+String(m).padStart(2,'0')
+   function accepts(id,date){
+    if(!ids.has(id))return false
+    const stamp=flowStamp(flowIndex(date))
+    return flowAllows(papers[id],stamp)
+   }
+   if(rows[month]?.some(([id])=>accepts(id,month+'-01')))return month+'-01'
+   const days=new Date(Date.UTC(+year,m,0)).getUTCDate()
+   for(let d=1;d<=days;d++){
+    const date=month+'-'+String(d).padStart(2,'0')
+    const items=block?block.dates[date]:dayRecords(date)
+    if(items?.some(([id])=>accepts(id,date)))return date
+   }
+  }
+ }
+ return ''
+}
+let automaticStart=true,firstRow=-1
+function resetStream(auto=true){
+ automaticStart=auto
+
  $('flowOut').disabled=scale.selectedIndex===0
  $('flowIn').disabled=scale.selectedIndex===scale.options.length-1
  clearTimeout(flowTimer)
@@ -7067,16 +7105,25 @@ function resetStream(){
   for(const [start] of p.volumes)if(flowAllows(p,start.slice(0,4)))sums[+start.slice(0,4)-1840]--
  }
  flowPeak=Math.max(1,Math.max(...sums)/({year:1,month:10,week:40,day:180})[unit])
- track.style.height=flowLength*rowSize+'px'
+ const waiting=auto&&unit!=='year'?needStream():null
+ const earliest=auto&&!waiting?firstStreamDate(sums):''
+ firstRow=earliest?flowIndex(earliest):-1
+ if(auto)jump.value=earliest||'1840-01-01'
+ if(waiting){
+  const cache=flowCache
+  waiting.then(()=>{
+   if(cache===flowCache&&automaticStart&&!flow.hidden&&!timeline.hidden)resetStream()
+  },()=>{})
+ }
+ track.style.height=(flowLength*rowSize+Math.max(0,rail.clientHeight-rowSize))+'px'
  rail.scrollTop=flowIndex(jump.value)*rowSize
- $('flowInfo').textContent=flowList.length&&flowFreq.some(b=>b.checked)?'Hover or focus a row for details · Issues →':'No matching titles. Adjust the filters.'
+ $('flowInfo').textContent=waiting?'Finding first issue…':auto&&!earliest?'No matching issues. Adjust the filters.':'Hover or focus a row for details · Issues →'
  paintStream()
  syncHash()
 }
-$('flowFind').oninput=resetStream
+$('flowFind').oninput=()=>resetStream()
 for(const el of [...flowLanguages,...flowFreq,streamRegion,scale,jump])el.onchange=()=>{
- if(!valid(jump.value))jump.value='1840-01-01'
- resetStream()
+ resetStream(el===scale?automaticStart:el!==jump)
 }
 // Keep raw period counts across filter changes. Bound storage on long scrolls.
 const rawPeriods=new Map()
@@ -7169,7 +7216,7 @@ function paintStream(){
   btn.peak=flowPeak;btn.size=rowSize;btn.row=row;btn.stamp=stamp
   btn.style.top=i*rowSize+'px'
   btn.style.height=rowSize+'px'
-  const tick=i%(+scale.value||1)===0
+  const tick=i%(+scale.value||1)===0||i===firstRow
   btn.className=tick?'tick':''
   const count=row?row.total.toLocaleString('en'):row===false?'Retry':'…'
   const displayStamp=stamp.replaceAll('-','.')
@@ -7212,7 +7259,10 @@ rail.onscroll=()=>{
  clearTimeout(flowTimer)
  flowTimer=setTimeout(()=>{
   if(flow.hidden||timeline.hidden)return
-  jump.value=flowFull(flowStamp(Math.max(0,Math.min(flowLength-1,Math.floor(rail.scrollTop/rowSize)))))
+  const position=Math.max(0,Math.min(flowLength-1,Math.floor(rail.scrollTop/rowSize)))
+  if(position===flowIndex(jump.value))return
+  automaticStart=false
+  jump.value=flowFull(flowStamp(position))
   syncHash()
  },180)
 }
