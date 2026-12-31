@@ -3,7 +3,7 @@
 
 [Download the complete index and data](https://github.com/kmlawson/daybyday/archive/refs/heads/main.zip) · [Download the publication list](https://raw.githubusercontent.com/kmlawson/daybyday/main/csv/publications.csv) · [Browse CSV files by year](csv/)
 
-This snapshot indexes 2,971,088 records across 2,062 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
+This snapshot indexes 2,970,862 records across 2,062 publications. It includes East Asian periodicals, Singapore titles and selected publications from around the world. The only issue sources outside the Internet Archive are [Five Korean Colonial Period Periodicals](https://yeoksayeou.github.io/) and [Chinese Periodical Translation Project](https://baokan.pages.dev/). Their English translations are machine-generated, may be incomplete and should be checked against originals. Some Shenbao scans were dated by matching issue identifiers to Baokan headings. Some scans may require an account or have access restrictions.
 
 [Links shared by Moss on Stone](docs/moss.md) · [Issues without a known day](csv/undated.csv)
 
@@ -82,3 +82,5 @@ Run `python3 export.py` with Python 3.10 or newer to regenerate the CSV files fr
 ## Expanding the date range
 
 Retain the original URLs and available years of publications excluded by the date limits in [the deferred sources list](docs/out-of-range.md). Recheck these sources whenever the range changes.
+
+[Bundle audit](docs/covered-bundles.csv) lists volumes omitted because individual issues cover the run.
