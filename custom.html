@@ -6747,7 +6747,7 @@ function leaveTimeline(){
 }
 // A virtual strip per period keeps daily rendering independent of the 51,500-day range.
 const flow=$('stream'), rail=$('flowScroll'), track=$('flowRows'), scale=$('flowZoom'), jump=$('flowDate')
-const tones={English:155,Japanese:37,Chinese:209,Korean:275,Other:190}
+const tones={English:155,Japanese:6,Chinese:209,Korean:275,Other:190}
 const family=p=>Object.hasOwn(tones,p.l)?p.l:'Other'
 const flowPapers=[...papers].sort((a,b)=>Object.keys(tones).indexOf(family(a))-Object.keys(tones).indexOf(family(b))||
  a.l.localeCompare(b.l)||a.r.localeCompare(b.r)||a.c.localeCompare(b.c)||alphabetical(a,b))
