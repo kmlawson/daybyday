@@ -852,6 +852,10 @@ details:not([open])>summary button.sectionPin{height:24px}
 #flowMode{display:inline-block;font:14px system-ui;border:1px solid var(--line);border-radius:5px;padding:6px 9px;background:white;text-decoration:none}
 #flowMode[aria-current=true],.flowNav button[aria-pressed=true]{background:var(--accent);color:white}
 .flowNav label{display:flex;align-items:center;gap:5px;font-size:14px}
+#streamFacets{display:flex;align-items:center;gap:8px 16px;margin:12px 0;flex-wrap:wrap}
+#streamFacets .flowNav{margin:0}
+#flowLang{flex:0 1 auto;gap:5px 10px}
+#flowCountries{flex:1 1 165px;min-width:0}
 #flowLang label{border-bottom:4px solid var(--tone);padding:3px 3px 5px;cursor:pointer}
 #flowLang input{accent-color:var(--tone);margin:0}
 #flowLang label:has(:not(:checked)){border-color:var(--line)}
@@ -865,17 +869,19 @@ details:not([open])>summary button.sectionPin{height:24px}
 #flowCountryMenu label:hover{background:#edf4ec}
 #flowHelp{font-size:13px;color:#52685b}
 #flowInfo{font-size:14px;font-weight:600;padding:7px 0;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#flowScroll{height:calc(100dvh - 365px);min-height:320px;overflow:auto;background:#fff;border-block:1px solid var(--accent);position:relative}
+#flowScroll{position:relative;overflow-anchor:none}
 #flowRows{position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#dce6df 50%,transparent calc(50% + .5px))}
 #flowRows button{position:absolute;width:100%;display:grid;grid-template-columns:88px 1fr 88px;align-items:center;padding:0;border:0;border-radius:0;font:13px/1 system-ui;font-variant-numeric:tabular-nums;text-align:left}
 #flowRows span{padding-inline:4px;white-space:nowrap}
 #flowRows button{line-height:16px}
 #flowRows i{height:100%;position:relative;display:flex;justify-content:center}
-#flowRows .streamBar{display:block;height:100%;padding:0}
+#flowRows .streamBar{display:block;height:100%;padding:0;position:relative}
+#flowRows .marked:after{content:'';position:absolute;inset-block:0;left:var(--left);width:var(--width);min-width:2px;box-sizing:border-box;outline:1.5px solid #173529;box-shadow:0 0 0 2.5px #fffe;pointer-events:none;z-index:2}
+#streamTip{position:fixed;z-index:20;max-width:min(380px,92vw);pointer-events:none;color:white;background:#163c2c;padding:7px 11px;border-radius:5px;font-size:13px;box-shadow:0 2px 8px #0002}
 #flowRows .tick{box-shadow:inset 0 1px #e2ebe4}
 #flowRows button:is(:hover,:focus-visible){background:#edf4ec;outline:1px solid var(--accent);z-index:1}
 #flowRows button:hover span{background:#edf4ec}
-@media(max-width:650px){.flowNav{gap:6px;margin:8px 0}.flowNav h2{width:100%;font-size:19px}.flowNav label{font-size:13px}#flowRows button{grid-template-columns:82px 1fr 82px;font-size:12px}#flowScroll{height:calc(100dvh - 420px)}}
+@media(max-width:650px){.flowNav{gap:6px;margin:8px 0}.flowNav h2{width:100%;font-size:19px}.flowNav label{font-size:13px}#flowRows button{grid-template-columns:82px 1fr 82px;font-size:12px}}
 </style>
 <header><h1><button id="homeTitle" aria-label="Day by Day — choose a year" onclick="choose()">Day <i>by</i> Day</button></h1><div class="subtitle">East Asian Periodicals on the Internet Archive <span>1840–1980</span></div><div class="links"><button id="directoryOpen" onclick="showDirectory()">Publications</button><button id="mapOpen" onclick="showTimeline()">Timeline</button><button class="plain" onclick="info.showModal()">About<span> the index</span></button></div>
 </header>
@@ -949,8 +955,8 @@ details:not([open])>summary button.sectionPin{height:24px}
 <label>Region <select id="flowRegion"></select></label>
 <input type="search" id="flowFind" placeholder="Title, city or country" aria-label="Filter stream by title or place"><details id="flowFilters"><summary>Frequency</summary><div id="flowFreq" class="flowNav"></div></details>
 </div>
-<div id="flowLang" class="flowNav"></div>
-<div id="flowCountries" class="flowNav" role="group" aria-label="Countries"></div>
+<div id="streamFacets"><div id="flowLang" class="flowNav"></div>
+<div id="flowCountries" class="flowNav" role="group" aria-label="Countries"></div></div>
 <div id="flowHelp">Width shows issue count. At 5 or 10 years, each row still represents one year. Lighter shades show coverage without an issue date in that period. Weeks open on their first day. Bundles excluded.</div>
 <div id="flowInfo" aria-live="polite"></div>
 <div id="flowScroll" tabindex="0" role="region" aria-label="Issue stream, earliest first" aria-describedby="flowHelp"><div id="flowRows"></div></div>
@@ -5242,12 +5248,12 @@ backTop.innerHTML='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" s
 document.body.append(backTop)
 window.addEventListener("hashchange",updateTop)
 function updateTop(){
- backTop.hidden=window.scrollY<300&&['dirWrap','mapScroll','flowScroll'].every(id=>!$(id).offsetHeight||$(id).scrollTop<300)
+ backTop.hidden=window.scrollY<300&&['dirWrap','mapScroll'].every(id=>!$(id).offsetHeight||$(id).scrollTop<300)
 }
 window.addEventListener('scroll',updateTop,{passive:true})
-for(const id of ['dirWrap','mapScroll','flowScroll'])$(id).addEventListener('scroll',updateTop,{passive:true})
+for(const id of ['dirWrap','mapScroll'])$(id).addEventListener('scroll',updateTop,{passive:true})
 backTop.onclick=()=>{
- for(const id of ['dirWrap','mapScroll','flowScroll'])$(id).scrollTop=0
+ for(const id of ['dirWrap','mapScroll'])$(id).scrollTop=0
  window.scrollTo(0,0)
  updateTop()
 }
@@ -6749,7 +6755,7 @@ function closeTimeline(){
   $('pageList').replaceChildren()
   document.title=siteTitle
  }
- if(!timeline.hidden){batches=[];$('mapGrid').replaceChildren()}
+ if(!timeline.hidden){if(!flow.hidden)window.scrollTo(0,0);batches=[];$('mapGrid').replaceChildren()}
  directory.hidden=true
  $('directoryOpen').hidden=false
  timeline.hidden=true
@@ -7076,6 +7082,7 @@ function firstStreamDate(sums){
 }
 let automaticStart=true,firstRow=-1
 function resetStream(auto=true){
+ clearStreamHighlight()
  automaticStart=auto
 
  $('flowOut').disabled=scale.selectedIndex===0
@@ -7105,19 +7112,24 @@ function resetStream(auto=true){
   for(const [start] of p.volumes)if(flowAllows(p,start.slice(0,4)))sums[+start.slice(0,4)-1840]--
  }
  flowPeak=Math.max(1,Math.max(...sums)/({year:1,month:10,week:40,day:180})[unit])
- const waiting=auto&&unit!=='year'?needStream():null
- const earliest=auto&&!waiting?firstStreamDate(sums):''
- firstRow=earliest?flowIndex(earliest):-1
+ const waiting=unit!=='year'?needStream():null
+ const earliest=!waiting?firstStreamDate(sums):''
+ firstRow=earliest?flowIndex(earliest):0
  if(auto)jump.value=earliest||'1840-01-01'
  if(waiting){
   const cache=flowCache
   waiting.then(()=>{
-   if(cache===flowCache&&automaticStart&&!flow.hidden&&!timeline.hidden)resetStream()
+   if(cache===flowCache&&!flow.hidden&&!timeline.hidden)resetStream(auto)
   },()=>{})
  }
- track.style.height=(flowLength*rowSize+Math.max(0,rail.clientHeight-rowSize))+'px'
- rail.scrollTop=flowIndex(jump.value)*rowSize
- $('flowInfo').textContent=waiting?'Finding first issue…':auto&&!earliest?'No matching issues. Adjust the filters.':'Hover or focus a row for details · Issues →'
+ // Skip the empty prefix without scrolling the filters off screen.
+ const target=flowIndex(jump.value)
+ firstRow=Math.min(firstRow,target)
+ track.replaceChildren()
+ track.style.height=(waiting||(!earliest&&auto)?0:(flowLength-firstRow)*rowSize)+'px'
+ if(!waiting&&target>firstRow)window.scrollTo(0,window.scrollY+track.getBoundingClientRect().top+(target-firstRow)*rowSize)
+ else if(track.getBoundingClientRect().top<0)window.scrollTo(0,0)
+ $('flowInfo').textContent=waiting?'Finding first issue…':auto&&!earliest?'No matching issues. Adjust the filters.':'Hover or tap to highlight a publication. Tap again to open the period.'
  paintStream()
  syncHash()
 }
@@ -7197,10 +7209,43 @@ function streamRow(stamp){
  flowCache.set(stamp,row)
  return row
 }
+let streamHighlight=null,streamTap=null
+const streamTip=document.createElement('div')
+streamTip.id='streamTip'
+streamTip.hidden=true
+flow.append(streamTip)
+function markStreamRow(btn){
+ const hit=btn.row?.parts?.find(x=>x.p.id===streamHighlight)
+ const bar=btn.querySelector('.streamBar')
+ if(!bar)return
+ bar.classList.toggle('marked',!!hit)
+ if(hit){
+  bar.style.setProperty('--left',100*hit.start/btn.row.total+'%')
+  bar.style.setProperty('--width',100*(hit.end-hit.start)/btn.row.total+'%')
+ }
+}
+function highlightStream(id){
+ if(id===streamHighlight)return
+ streamHighlight=id
+ for(const btn of track.children)markStreamRow(btn)
+}
+function clearStreamHighlight(){
+ streamTap=null
+ streamTip.hidden=true
+ highlightStream(null)
+}
+track.onpointerleave=e=>{if(e.pointerType==='mouse')clearStreamHighlight()}
+document.addEventListener('pointerdown',e=>{
+ if(!track.contains(e.target))clearStreamHighlight()
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearStreamHighlight()})
+function streamPosition(){
+ return Math.min(flowLength-1,firstRow+Math.max(0,Math.floor(-track.getBoundingClientRect().top/rowSize)))
+}
 function paintStream(){
- if(timeline.hidden||flow.hidden)return
- const first=Math.max(0,Math.floor(rail.scrollTop/rowSize)-4)
- const end=Math.min(flowLength,first+Math.ceil(rail.clientHeight/rowSize)+9)
+ if(timeline.hidden||flow.hidden||!track.offsetHeight)return
+ const first=Math.max(firstRow,streamPosition()-5)
+ const end=Math.min(flowLength,first+Math.ceil(innerHeight/rowSize)+12)
  for(let i=first;i<end;i++)flowPeak=Math.max(flowPeak,streamRow(flowStamp(i))?.total||0)
  for(const el of [...track.children])if((+el.dataset.i<first||+el.dataset.i>=end)&&el!==document.activeElement)el.remove()
  for(let i=first;i<end;i++){
@@ -7214,7 +7259,7 @@ function paintStream(){
    track.insertBefore(btn,[...track.children].find(el=>+el.dataset.i>i)||null)
   }
   btn.peak=flowPeak;btn.size=rowSize;btn.row=row;btn.stamp=stamp
-  btn.style.top=i*rowSize+'px'
+  btn.style.top=(i-firstRow)*rowSize+'px'
   btn.style.height=rowSize+'px'
   const tick=i%(+scale.value||1)===0||i===firstRow
   btn.className=tick?'tick':''
@@ -7228,17 +7273,38 @@ function paintStream(){
    bar.style.minWidth='1px'
    bar.style.background='linear-gradient(to right,'+row.gradient+')'
   }
-  btn.onfocus=btn.onpointermove=e=>{
+  if(streamHighlight!==null)markStreamRow(btn)
+  function inspect(e,touch=false){
    let text=displayStamp+' · '+count+' issues'
-   if(row?.total){
-    const rect=bar.getBoundingClientRect(),pos=(e.clientX-rect.left)/rect.width*row.total
-    const hit=row.parts.find(x=>pos>=x.start&&pos<x.end)
-    text+=' · '+row.parts.length+' titles'
-    if(hit)text+=' · '+[hit.p.l,hit.p.c,hit.p.names[0],hit.end-hit.start,pos>=hit.split?'Coverage':''].filter(Boolean).join(' · ')
-   }
+   const rect=bar.getBoundingClientRect()
+   const pos=(e.clientX-rect.left)/rect.width*row?.total
+   const hit=row?.parts?.find(x=>pos>=x.start&&pos<x.end)
+   if(row?.total)text+=' · '+row.parts.length+' titles'
+   if(hit)text+=' · '+[hit.p.l,hit.p.c,hit.p.names[0],hit.end-hit.start,pos>=hit.split?'Coverage':''].filter(Boolean).join(' · ')
    $('flowInfo').textContent=text
+   highlightStream(hit?.p.id??null)
+   streamTip.hidden=!hit
+   if(hit){
+    streamTip.textContent=hit.p.names[0]+' · '+displayStamp+(touch?' · Tap again to open':'')
+    streamTip.style.left=Math.max(6,Math.min(innerWidth-streamTip.offsetWidth-8,e.clientX+12))+'px'
+    const top=rect.top-streamTip.offsetHeight-10
+    streamTip.style.top=(top>4?top:rect.bottom+8)+'px'
+   }
+   return hit
   }
-  btn.onclick=()=>{
+  let touchDown=false
+  btn.onpointerdown=e=>{touchDown=e.pointerType==='touch'}
+  btn.onpointercancel=()=>{touchDown=false}
+  btn.onpointermove=e=>{if(e.pointerType==='mouse'){streamTap=null;inspect(e)}}
+  btn.onfocus=e=>{if(btn.matches(':focus-visible'))inspect(e)}
+  btn.onclick=e=>{
+   if((touchDown||e.pointerType==='touch')&&e.detail!==0){
+    touchDown=false
+    const hit=inspect(e,true)
+    const key=hit?stamp+'|'+hit.p.id:null
+    if(key&&streamTap!==key){streamTap=key;return}
+   }
+   clearStreamHighlight()
    if(row===false){flowCache.delete(stamp);paintStream();return}
    const ids=new Set(flowList.filter(p=>flowAllows(p,stamp)).map(p=>p.id))
    const code=encodeSelection(new Set(papers.filter(p=>!ids.has(p.id)).map(p=>p.id)))
@@ -7253,19 +7319,22 @@ function scheduleStream(){
  flowFrame=requestAnimationFrame(paintStream)
 }
 new ResizeObserver(scheduleStream).observe(rail)
-rail.onscroll=()=>{
- if(flow.hidden||timeline.hidden)return
+window.addEventListener('resize',scheduleStream)
+window.addEventListener('scroll',()=>{
+ if(flow.hidden||timeline.hidden||!track.offsetHeight)return
+ streamTip.hidden=true
+ if(!streamTap)highlightStream(null)
  scheduleStream()
  clearTimeout(flowTimer)
  flowTimer=setTimeout(()=>{
   if(flow.hidden||timeline.hidden)return
-  const position=Math.max(0,Math.min(flowLength-1,Math.floor(rail.scrollTop/rowSize)))
+  const position=streamPosition()
   if(position===flowIndex(jump.value))return
-  automaticStart=false
+  automaticStart=position===firstRow
   jump.value=flowFull(flowStamp(position))
   syncHash()
  },180)
-}
+},{passive:true})
 function showTimeline(term='',params){
  closeTimeline()
  navigation++
