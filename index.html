@@ -876,7 +876,8 @@ details:not([open])>summary button.sectionPin{height:24px}
 #flowRows button{line-height:16px}
 #flowRows i{height:100%;position:relative;display:flex;justify-content:center}
 #flowRows .streamBar{display:block;height:100%;padding:0;position:relative}
-#flowRows .marked:after{content:'';position:absolute;inset-block:0;left:var(--left);width:var(--width);min-width:2px;box-sizing:border-box;outline:1.5px solid #173529;box-shadow:0 0 0 2.5px #fffe;pointer-events:none;z-index:2}
+#flowRows .marked:after{content:'';position:absolute;inset-block:1px;left:var(--left);width:var(--width);box-shadow:inset 0 0 0 1.5px #173529,inset 0 0 0 2.5px #fffe;pointer-events:none;z-index:2}
+#flowRows button:hover:not(:focus-visible):has(.marked){outline:none}
 #streamTip{position:fixed;z-index:20;max-width:min(380px,92vw);pointer-events:none;color:white;background:#163c2c;padding:7px 11px;border-radius:5px;font-size:13px;box-shadow:0 2px 8px #0002}
 #flowRows .tick{box-shadow:inset 0 1px #e2ebe4}
 #flowRows button:is(:hover,:focus-visible){background:#edf4ec;outline:1px solid var(--accent);z-index:1}
