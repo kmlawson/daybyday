@@ -855,6 +855,14 @@ details:not([open])>summary button.sectionPin{height:24px}
 #flowLang label{border-bottom:4px solid var(--tone);padding:3px 3px 5px;cursor:pointer}
 #flowLang input{accent-color:var(--tone);margin:0}
 #flowLang label:has(:not(:checked)){border-color:var(--line)}
+#flowCountries{gap:5px 14px}
+#flowCountries input{margin:0;accent-color:var(--accent)}
+#flowCountries label{cursor:pointer;padding-block:4px}
+#flowOther{display:flex;align-items:center;gap:4px;position:relative;margin-left:auto}
+#flowOther>button{padding:4px 7px}
+#flowCountryMenu{position:absolute;right:0;top:100%;z-index:6;width:min(245px,85vw);padding:10px;background:white;border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 16px #15392022;max-height:min(42dvh,330px);overflow:auto;overscroll-behavior:contain}
+#flowCountryMenu label{padding:7px}
+#flowCountryMenu label:hover{background:#edf4ec}
 #flowHelp{font-size:13px;color:#52685b}
 #flowInfo{font-size:14px;font-weight:600;padding:7px 0;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #flowScroll{height:calc(100dvh - 365px);min-height:320px;overflow:auto;background:#fff;border-block:1px solid var(--accent);position:relative}
@@ -941,6 +949,7 @@ details:not([open])>summary button.sectionPin{height:24px}
 <label>Region <select id="flowRegion"></select></label>
 </div>
 <div id="flowLang" class="flowNav"></div>
+<div id="flowCountries" class="flowNav" role="group" aria-label="Countries"></div>
 <div class="flowNav"><input type="search" id="flowFind" placeholder="Title, city or country" aria-label="Filter stream by title or place"><details id="flowFilters"><summary>Frequency</summary><div id="flowFreq" class="flowNav"></div></details></div>
 <div id="flowHelp">Width shows issue count. At 5 or 10 years, each row still represents one year. Lighter shades show coverage without an issue date in that period. Weeks open on their first day. Bundles excluded.</div>
 <div id="flowInfo" aria-live="polite"></div>
@@ -6747,8 +6756,16 @@ function leaveTimeline(){
 }
 // A virtual strip per period keeps daily rendering independent of the 51,500-day range.
 const flow=$('stream'), rail=$('flowScroll'), track=$('flowRows'), scale=$('flowZoom'), jump=$('flowDate')
-const regionalTones={English:155,Japanese:6,Chinese:209,Korean:275,Other:190}
-const tones={...regionalTones,Spanish:37,French:235,German:329,Italian:91,Dutch:176,Portuguese:55,Telugu:304,Polish:353,Yiddish:118}
+const regionalTones={English:158,Japanese:6,Chinese:210,Korean:271,Other:193}
+const tones={...regionalTones,Spanish:37,French:235,German:327,Italian:86,Dutch:178,Portuguese:52,Telugu:301,Polish:348,Yiddish:124}
+// Keep each title in its language palette, with stable light and dark variations.
+function streamColor(key,seed){
+ const variation=seed===undefined?0:seed*17%15-7
+ const hue=tones[key]+(seed===undefined?0:seed%9-4)
+ const saturation={English:54,Japanese:84,Chinese:84,Korean:74,Spanish:94,Other:55}[key]||71
+ const lightness={English:64,Japanese:72,Chinese:72,Korean:77,Spanish:67,Other:67}[key]||72
+ return 'hsl('+hue+' '+saturation+'% '+(lightness+variation)+'%)'
+}
 const bandKeys=Object.keys(tones) // Preserve the original five bookmark positions.
 const family=p=>Object.hasOwn(streamRegion.value==='East Asia'?regionalTones:tones,p.l)?p.l:'Other'
 const bandOrder=k=>k==='Other'?bandKeys.length:bandKeys.indexOf(k)
@@ -6756,7 +6773,7 @@ const flowPapers=[...papers].sort((a,b)=>a.l.localeCompare(b.l)||a.r.localeCompa
 const flowLanguages=bandKeys.map((key,i)=>{
  const label=document.createElement('label'),box=document.createElement('input')
  label.style.order=bandOrder(key)
- label.style.setProperty('--tone','hsl('+tones[key]+' 52% 37%)')
+ label.style.setProperty('--tone',streamColor(key))
  box.type='checkbox'
  box.checked=true
  label.append(box,key)
@@ -6833,10 +6850,95 @@ function flowRegionMatches(p){
  return streamRegion.value==='Worldwide'||area(p).replace('&amp;','&')===streamRegion.value
 }
 
+const countryOff=new Set(),countryPanel=$('flowCountries')
+function streamCountries(p,stamp){
+ if(p.r==='Korea')return ['Korea']
+ return countryAt(p,stamp).split(' / ')
+}
+const countryRanks=new Map()
+function countryControls(regional){
+ const region=streamRegion.value
+ if(countryPanel.dataset.region===region)return
+ countryPanel.dataset.region=region
+ countryPanel.replaceChildren()
+ if(!countryRanks.has(region)){
+  const totals=new Map()
+  for(const p of regional){
+   const counts={...index.coverage[p.id]}
+   for(const [start] of p.volumes)counts[start.slice(0,4)]--
+   for(const [year,n] of Object.entries(counts))if(n>0){
+    for(const country of streamCountries(p,year))totals.set(country,(totals.get(country)||0)+n)
+   }
+  }
+  countryRanks.set(region,region==='East Asia'?['Korea','Taiwan','Japan','China']:
+   [...totals.keys()].sort((a,b)=>totals.get(b)-totals.get(a)||a.localeCompare(b)))
+ }
+ const ranked=countryRanks.get(region),rest=ranked.slice(5).sort((a,b)=>a.localeCompare(b))
+ const boxes=new Map(),all=document.createElement('input')
+ function update(){
+  for(const [name,box] of boxes)box.checked=!countryOff.has(name)
+  const n=rest.filter(name=>!countryOff.has(name)).length
+  all.checked=n===rest.length
+  all.indeterminate=n>0&&n<rest.length
+  resetStream()
+ }
+ function option(parent,name){
+  const label=document.createElement('label'),box=document.createElement('input')
+  box.type='checkbox'
+  box.checked=!countryOff.has(name)
+  boxes.set(name,box)
+  box.onchange=()=>{
+   if(box.checked)countryOff.delete(name)
+   else countryOff.add(name)
+   update()
+  }
+  label.append(box,name)
+  parent.append(label)
+ }
+ for(const name of ranked.slice(0,5))option(countryPanel,name)
+ if(!rest.length)return
+ const wrapper=document.createElement('div'),toggle=document.createElement('button'),menu=document.createElement('div')
+ wrapper.id='flowOther'
+ menu.id='flowCountryMenu'
+ toggle.textContent='Other ▾'
+ toggle.setAttribute('aria-controls',menu.id)
+ all.type='checkbox'
+ all.setAttribute('aria-label','Toggle all other countries')
+ function open(on){
+  menu.hidden=!on
+  toggle.setAttribute('aria-expanded',String(on))
+ }
+ open(false)
+ toggle.onclick=()=>open(menu.hidden)
+ wrapper.onkeydown=e=>{if(e.key==='Escape'){open(false);toggle.focus()}}
+ wrapper.onfocusout=e=>{if(e.relatedTarget&&!wrapper.contains(e.relatedTarget))open(false)}
+ function setRest(on){
+  for(const name of rest)if(on)countryOff.delete(name);else countryOff.add(name)
+  update()
+ }
+ all.onchange=()=>setRest(all.checked)
+ for(const [text,on] of [['Select all',true],['None',false]]){
+  const button=document.createElement('button')
+  button.textContent=text
+  button.onclick=()=>setRest(on)
+  menu.append(button)
+ }
+ for(const name of rest)option(menu,name)
+ wrapper.append(all,toggle,menu)
+ countryPanel.append(wrapper)
+ const n=rest.filter(name=>!countryOff.has(name)).length
+ all.checked=n===rest.length
+ all.indeterminate=n>0&&n<rest.length
+}
+document.addEventListener('click',e=>{
+ const toggle=$('flowOther')?.querySelector('button')
+ if(toggle&&!e.target.closest('#flowOther')&&toggle.getAttribute('aria-expanded')==='true')toggle.click()
+})
 let rowSize,flowLength,flowPeak,flowList,flowCache,flowFrame,flowTimer
 function streamParams(params){
  if(flow.hidden)return
  params.set('stream',scale.value)
+ if(countryOff.size)params.set('omitCountries',[...countryOff].sort().join(','))
  if($('flowFind').value)params.set('match',$('flowFind').value)
  if(flowFreq.some(b=>!b.checked))params.set('rates',flowFreq.map(b=>+b.checked).join(''))
  params.set('at',jump.value)
@@ -6857,6 +6959,9 @@ function streamMode(on,params){
    jump.value=valid(params.get('at'))?params.get('at'):selected||'1840-01-01'
    streamRegion.value=params.get('continent')||'East Asia'
    if(!streamRegion.value)streamRegion.selectedIndex=0
+   countryOff.clear()
+   for(const name of (params.get('omitCountries')||'').split(','))if(name)countryOff.add(name)
+   delete countryPanel.dataset.region
    const bands=params.get('bands')||''
    flowLanguages.forEach((b,i)=>b.checked=bands[bands.length===5&&i>=5?4:i]!=='0')
   }
@@ -6868,6 +6973,7 @@ function streamMode(on,params){
 $('flowMode').onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();streamMode(true)}}
 $('gridMode').onclick=()=>streamMode(false)
 function flowAllows(p,stamp){
+ if(countryOff.size&&streamCountries(p,stamp).every(name=>countryOff.has(name)))return false
  const i=frequencies.indexOf(cadenceAt(p,stamp))
  return flowFreq[i<0?frequencies.length-1:i].checked
 }
@@ -6883,6 +6989,7 @@ function resetStream(){
  rowSize=({'10':10,'5':16,'1':34,week:34,month:32,day:34})[scale.value]
  flowLength=flowIndex('1980-12-31')+1
  const regional=flowPapers.filter(p=>flowRegionMatches(p)&&!p.bundle)
+ countryControls(regional)
  const present=new Set(regional.map(family))
  flowLanguages.forEach((box,i)=>{
   const show=streamRegion.value==='East Asia'?Object.hasOwn(regionalTones,bandKeys[i]):present.has(bandKeys[i])
@@ -6968,7 +7075,7 @@ function streamRow(stamp){
   const start=total
   total+=counts.get(p.id)
   const seed=index.publicationIds[p.id]
-  const color='hsl('+(tones[family(p)]+seed%11-5)+' 50% '+(35+seed*17%31)+'%)'
+  const color=streamColor(family(p),seed)
   return {p,start,end:total,color,split:total-(soft.get(p.id)||0)}
  })
  // Keep the full width when one title has both new and carried issues.
@@ -8452,7 +8559,7 @@ function clStart(){
 // Page routing uses the fragment. Only these query parameters belong to the site.
 if(location.protocol!=='about:'){
  const clean=new URL(location.href)
- const routeFields='q region city lang off freq sort layout p timeline stream at bands continent rates match mapq zoom mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
+ const routeFields='q region city lang off freq sort layout p timeline stream at bands continent omitCountries rates match mapq zoom mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
  const keep=clPage?['list']:routeFields
  const [path,fragment]=clean.hash.slice(1).split('?')
  const fields=new URLSearchParams(fragment)
