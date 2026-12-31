@@ -6747,12 +6747,15 @@ function leaveTimeline(){
 }
 // A virtual strip per period keeps daily rendering independent of the 51,500-day range.
 const flow=$('stream'), rail=$('flowScroll'), track=$('flowRows'), scale=$('flowZoom'), jump=$('flowDate')
-const tones={English:155,Japanese:6,Chinese:209,Korean:275,Other:190}
-const family=p=>Object.hasOwn(tones,p.l)?p.l:'Other'
-const flowPapers=[...papers].sort((a,b)=>Object.keys(tones).indexOf(family(a))-Object.keys(tones).indexOf(family(b))||
- a.l.localeCompare(b.l)||a.r.localeCompare(b.r)||a.c.localeCompare(b.c)||alphabetical(a,b))
-const flowLanguages=Object.keys(tones).map((key,i)=>{
+const regionalTones={English:155,Japanese:6,Chinese:209,Korean:275,Other:190}
+const tones={...regionalTones,Spanish:37,French:235,German:329,Italian:91,Dutch:176,Portuguese:55,Telugu:304,Polish:353,Yiddish:118}
+const bandKeys=Object.keys(tones) // Preserve the original five bookmark positions.
+const family=p=>Object.hasOwn(streamRegion.value==='East Asia'?regionalTones:tones,p.l)?p.l:'Other'
+const bandOrder=k=>k==='Other'?bandKeys.length:bandKeys.indexOf(k)
+const flowPapers=[...papers].sort((a,b)=>a.l.localeCompare(b.l)||a.r.localeCompare(b.r)||a.c.localeCompare(b.c)||alphabetical(a,b))
+const flowLanguages=bandKeys.map((key,i)=>{
  const label=document.createElement('label'),box=document.createElement('input')
+ label.style.order=bandOrder(key)
  label.style.setProperty('--tone','hsl('+tones[key]+' 52% 37%)')
  box.type='checkbox'
  box.checked=true
@@ -6854,7 +6857,8 @@ function streamMode(on,params){
    jump.value=valid(params.get('at'))?params.get('at'):selected||'1840-01-01'
    streamRegion.value=params.get('continent')||'East Asia'
    if(!streamRegion.value)streamRegion.selectedIndex=0
-   flowLanguages.forEach((b,i)=>b.checked=params.get('bands')?.[i]!=='0')
+   const bands=params.get('bands')||''
+   flowLanguages.forEach((b,i)=>b.checked=bands[bands.length===5&&i>=5?4:i]!=='0')
   }
   if(!jump.value)jump.value=selected||'1840-01-01'
   resetStream()
@@ -6878,10 +6882,16 @@ function resetStream(){
  const unit=flowUnit()
  rowSize=({'10':10,'5':16,'1':34,week:34,month:32,day:34})[scale.value]
  flowLength=flowIndex('1980-12-31')+1
- const allowed=Object.keys(tones).filter((_,i)=>flowLanguages[i].checked)
+ const regional=flowPapers.filter(p=>flowRegionMatches(p)&&!p.bundle)
+ const present=new Set(regional.map(family))
+ flowLanguages.forEach((box,i)=>{
+  const show=streamRegion.value==='East Asia'?Object.hasOwn(regionalTones,bandKeys[i]):present.has(bandKeys[i])
+  box.parentElement.style.display=show?'':'none'
+ })
+ const allowed=bandKeys.filter((_,i)=>flowLanguages[i].checked)
  const term=normalize($('flowFind').value)
  $('flowFilters').firstChild.textContent=flowFreq.every(b=>b.checked)?'Frequency':'Frequency · '+flowFreq.filter(b=>b.checked).length
- flowList=flowPapers.filter(p=>p.search.includes(term)&&flowRegionMatches(p)&&!p.bundle&&allowed.includes(family(p)))
+ flowList=regional.filter(p=>p.search.includes(term)&&allowed.includes(family(p))).sort((a,b)=>bandOrder(family(a))-bandOrder(family(b)))
  flowCache=new Map()
  // Scale by the busiest year in the selection, expanding if a finer row exceeds it.
  const sums=Array(141).fill(0)
