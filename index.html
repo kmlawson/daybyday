@@ -869,6 +869,9 @@ details:not([open])>summary button.sectionPin{height:24px}
 #flowCountryMenu label:hover{background:#edf4ec}
 #flowHelp{font-size:13px;color:#52685b}
 #flowInfo{font-size:14px;font-weight:600;padding:7px 0;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#streamRuler{display:flex;position:sticky;top:0;z-index:4;align-items:center;justify-content:space-between;gap:4px;background:#f4f5f3;border-bottom:1px solid var(--line);color:var(--accent);font:13px system-ui;font-variant-numeric:tabular-nums;padding:5px 0}
+#streamRuler label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#streamRuler input{margin:0;accent-color:var(--accent)}
 #flowScroll{position:relative;overflow-anchor:none}
 #flowRows{position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#dce6df 50%,transparent calc(50% + .5px))}
 #flowRows button{position:absolute;width:100%;display:grid;grid-template-columns:88px 1fr 88px;align-items:center;padding:0;border:0;border-radius:0;font:13px/1 system-ui;font-variant-numeric:tabular-nums;text-align:left}
@@ -958,8 +961,9 @@ details:not([open])>summary button.sectionPin{height:24px}
 </div>
 <div id="streamFacets"><div id="flowLang" class="flowNav"></div>
 <div id="flowCountries" class="flowNav" role="group" aria-label="Countries"></div></div>
-<div id="flowHelp">Width shows issue count. At 5 or 10 years, each row still represents one year. Lighter shades show coverage without an issue date in that period. Weeks open on their first day. Bundles excluded.</div>
+<div id="flowHelp">Width shows issue count. Auto scale fits nearby periods to the screen. Turn it off to compare distant dates. At 5 or 10 years, each row still represents one year. Lighter shades show coverage without an issue date in that period. Weeks open on their first day. Bundles excluded.</div>
 <div id="flowInfo" aria-live="polite"></div>
+<div id="streamRuler"><label><input id="adaptiveWidth" type="checkbox" checked> Auto scale</label><span id="widthKey"></span></div>
 <div id="flowScroll" tabindex="0" role="region" aria-label="Issue stream, earliest first" aria-describedby="flowHelp"><div id="flowRows"></div></div>
 </div>
 <div id="mapTools">
@@ -6999,10 +7003,14 @@ document.addEventListener('click',event=>{
   box.checked=true
  }
 },true)
+const adaptiveWidth=$('adaptiveWidth'),ruler=$('streamRuler')
+adaptiveWidth.onchange=()=>{paintStream();syncHash()}
+let fixedPeak
 let rowSize,flowLength,flowPeak,flowList,flowCache,flowFrame,flowTimer
 function streamParams(params){
  if(flow.hidden)return
  params.set('stream',scale.value)
+ if(!adaptiveWidth.checked)params.set('fixed','1')
  if(countryOff.size)params.set('omitCountries',[...countryOff].sort().join(','))
  if($('flowFind').value)params.set('match',$('flowFind').value)
  if(flowFreq.some(b=>!b.checked))params.set('rates',flowFreq.map(b=>+b.checked).join(''))
@@ -7019,6 +7027,7 @@ function streamMode(on,params){
   if(params){
    $('flowFind').value=params.get('match')||''
    flowFreq.forEach((b,i)=>b.checked=params.get('rates')?.[i]!=='0')
+   adaptiveWidth.checked=params.get('fixed')!=='1'
    scale.value=params.get('stream')
    if(!scale.value)scale.value='10'
    jump.value=valid(params.get('at'))?params.get('at'):selected||'1840-01-01'
@@ -7104,7 +7113,7 @@ function resetStream(auto=true){
  $('flowFilters').firstChild.textContent=flowFreq.every(b=>b.checked)?'Frequency':'Frequency · '+flowFreq.filter(b=>b.checked).length
  flowList=regional.filter(p=>p.search.includes(term)&&allowed.includes(family(p))).sort((a,b)=>bandOrder(family(a))-bandOrder(family(b)))
  flowCache=new Map()
- // Scale by the busiest year in the selection, expanding if a finer row exceeds it.
+ // Annual counts are known for every filtered publication.
  const sums=Array(141).fill(0)
  for(const p of flowList){
   for(const [year,n] of Object.entries(index.coverage[p.id])){
@@ -7112,7 +7121,20 @@ function resetStream(auto=true){
   }
   for(const [start] of p.volumes)if(flowAllows(p,start.slice(0,4)))sums[+start.slice(0,4)-1840]--
  }
- flowPeak=Math.max(1,Math.max(...sums)/({year:1,month:10,week:40,day:180})[unit])
+ fixedPeak=Math.max(1,...sums)
+ if(unit==='month')fixedPeak=Math.max(...index.globalPicker.months)
+ if(unit==='day'||unit==='week'){
+  // Worldwide daily coverage bounds all filters. A week's union cannot
+  // exceed the sum of its daily counts.
+  fixedPeak=1
+  let n=0
+  for(let i=0;i<globalDays.byteLength/2;i++){
+   if(unit==='day'||(i+2)%7===0)n=0
+   n+=globalDays.getUint16(i*2,true)
+   fixedPeak=Math.max(fixedPeak,n)
+  }
+ }
+ $('widthKey').textContent=''
  const waiting=unit!=='year'?needStream():null
  const earliest=!waiting?firstStreamDate(sums):''
  firstRow=earliest?flowIndex(earliest):0
@@ -7128,7 +7150,7 @@ function resetStream(auto=true){
  firstRow=Math.min(firstRow,target)
  track.replaceChildren()
  track.style.height=(waiting||(!earliest&&auto)?0:(flowLength-firstRow)*rowSize)+'px'
- if(!waiting&&target>firstRow)window.scrollTo(0,window.scrollY+track.getBoundingClientRect().top+(target-firstRow)*rowSize)
+ if(!waiting&&target>firstRow)window.scrollTo(0,window.scrollY+track.getBoundingClientRect().top-ruler.offsetHeight+(target-firstRow)*rowSize)
  else if(track.getBoundingClientRect().top<0)window.scrollTo(0,0)
  $('flowInfo').textContent=waiting?'Finding first issue…':auto&&!earliest?'No matching issues. Adjust the filters.':'Hover or tap to highlight a publication. Tap again to open the period.'
  paintStream()
@@ -7241,18 +7263,43 @@ document.addEventListener('pointerdown',e=>{
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearStreamHighlight()})
 function streamPosition(){
- return Math.min(flowLength-1,firstRow+Math.max(0,Math.floor(-track.getBoundingClientRect().top/rowSize)))
+ return Math.min(flowLength-1,firstRow+Math.max(0,Math.floor((ruler.offsetHeight-track.getBoundingClientRect().top)/rowSize)))
 }
 function paintStream(){
  if(timeline.hidden||flow.hidden||!track.offsetHeight)return
- const first=Math.max(firstRow,streamPosition()-5)
- const end=Math.min(flowLength,first+Math.ceil(innerHeight/rowSize)+12)
- for(let i=first;i<end;i++)flowPeak=Math.max(flowPeak,streamRow(flowStamp(i))?.total||0)
+ const top=track.getBoundingClientRect().top
+ const low=(ruler.offsetHeight-top)/rowSize,high=(innerHeight-top)/rowSize
+ const margin=Math.max(5,(high-low)*.5)
+ const first=Math.max(firstRow,firstRow+Math.floor(low)-5)
+ const end=Math.min(flowLength,firstRow+Math.ceil(high)+5)
+ // Ease the influence of peaks over half a viewport on either side.
+ // All visible bars share one linear scale. Scroll position alone determines
+ // it, so stopping or reversing never leaves an animation catching up.
+ let peak=1
+ if(adaptiveWidth.checked){
+  const from=Math.max(0,Math.floor(low-margin))
+  const to=Math.min(flowLength-firstRow,Math.ceil(high+margin))
+  for(let j=from;j<to;j++){
+   const distance=Math.max(0,low-j-1,j-high)
+   const t=Math.max(0,1-distance/margin)
+   const weight=t*t*(3-2*t)
+   peak=Math.max(peak,weight*(streamRow(flowStamp(firstRow+j))?.total||0))
+  }
+ }
+ flowPeak=adaptiveWidth.checked?peak*1.05:fixedPeak
+ const label='Full width ≈ '+Math.round(flowPeak).toLocaleString('en')+(Math.round(flowPeak)===1?' issue':' issues')
+ if($('widthKey').textContent!==label)$('widthKey').textContent=label
  for(const el of [...track.children])if((+el.dataset.i<first||+el.dataset.i>=end)&&el!==document.activeElement)el.remove()
  for(let i=first;i<end;i++){
   const stamp=flowStamp(i),row=streamRow(stamp)
   let btn=$('flow-'+i)
-  if(btn&&btn.row===row&&btn.stamp===stamp&&btn.size===rowSize&&btn.peak===flowPeak)continue
+  if(btn&&btn.row===row&&btn.stamp===stamp&&btn.size===rowSize){
+   if(row?.total&&btn.peak!==flowPeak){
+    btn.querySelector('.streamBar').style.width=Math.min(100,100*row.total/flowPeak)+'%'
+    btn.peak=flowPeak
+   }
+   continue
+  }
   if(!btn){
    btn=document.createElement('button')
    btn.id='flow-'+i
@@ -8739,7 +8786,7 @@ function clStart(){
 // Page routing uses the fragment. Only these query parameters belong to the site.
 if(location.protocol!=='about:'){
  const clean=new URL(location.href)
- const routeFields='q region city lang off freq sort layout p timeline coverage stream at bands continent omitCountries rates match mapq zoom mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
+ const routeFields='q region city lang off freq sort layout p timeline coverage stream fixed at bands continent omitCountries rates match mapq zoom mapContinents mapCountries fold highlight heat publications color themes country dir_city dir_language dir_frequency find world order sectionPins continents global bundles separate reading custom browse'.split(' ')
  const keep=clPage?['list']:routeFields
  const [path,fragment]=clean.hash.slice(1).split('?')
  const fields=new URLSearchParams(fragment)
